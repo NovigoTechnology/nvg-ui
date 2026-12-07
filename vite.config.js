@@ -57,6 +57,7 @@ export default defineConfig(({ command }) => {
             'vue',
             'frappe-ui',
             /^frappe-ui\/.*/,
+            'reka-ui',
             'primevue',
             /^primevue\/.*/, // All PrimeVue sub-imports
             '@primeuix/themes',

@@ -4862,7 +4862,7 @@ registry-auth-token@^5.0.0:
   dependencies:
     "@pnpm/npm-conf" "^3.0.2"
 
-reka-ui@^2.9.9:
+reka-ui@2.12.0, reka-ui@^2.9.9:
   version "2.12.0"
   resolved "https://registry.yarnpkg.com/reka-ui/-/reka-ui-2.12.0.tgz#6804dfcfd5a3766db1835f4d490b8a277d3d05bc"
   integrity sha512-MRH1Pn913Ddh/3z9AklI5AykWAkeCCkNcBBDRomCF6jW4liVlXUWwXLFYi8IgXWt7OAPO1wmOBMEvuO2Rgp9cw==

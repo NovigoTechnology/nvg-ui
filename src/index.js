@@ -45,7 +45,7 @@ import translatableLocale from './utils/primeLocale';
 import { groupFields } from './functions/groupFields';
 import { call, frappeCall } from './libs/frappe-client';
 import { getPortalTarget } from './libs/portal';
-import { portalTargetKey } from 'frappe-ui/src/composables/usePortalTarget.ts';
+import { portalTargetKey } from './frappe-ui.js';
 import { useFormatting } from './composables/useFormatting';
 
 import QuickEntry from './components/QuickEntry.vue';
@@ -141,7 +141,6 @@ export {
   Menu,
   Checkbox,
   DynamicDialog,
-  Button,
   ButtonGroup,
   Tag,
   Stepper,
@@ -155,13 +154,10 @@ export {
   useConfirm,
   usePrimeVue,
   InputText,
-  DatePicker,
   InputNumber,
-  Dialog,
   FileUpload,
   Image,
   Divider,
-  Select,
   Calendar,
   MultiSelect,
   groupFields,
@@ -174,3 +170,5 @@ export {
   NumericField,
   DateField,
 };
+
+export * from './frappe-ui.js';
