@@ -45,6 +45,7 @@ import translatableLocale from './utils/primeLocale';
 import { groupFields } from './functions/groupFields';
 import { call, frappeCall } from './libs/frappe-client';
 import { getPortalTarget } from './libs/portal';
+import { scopeMountTarget } from './libs/scope';
 import { portalTargetKey } from './frappe-ui.js';
 import { useFormatting } from './composables/useFormatting';
 
@@ -126,6 +127,7 @@ export default {
     app.use(DialogService);
     app.use(ToastService);
     app.provide(portalTargetKey, getPortalTarget());
+    scopeMountTarget(app);
 
     Object.entries(components).forEach(([name, cmp]) => app.component(name, cmp));
   },
