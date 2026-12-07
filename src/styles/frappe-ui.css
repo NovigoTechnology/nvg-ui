@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:where(.nvg-ui, [data-reka-popper-content-wrapper]) :where(*, ::before, ::after) {
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--outline-gray-2, currentColor);
+}
+
+:where(.nvg-ui, [data-reka-popper-content-wrapper]) :where(button, input, select, textarea) {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+
+:where(.nvg-ui, [data-reka-popper-content-wrapper]) a:hover {
+  text-decoration: none;
+}
+
+:where(.nvg-ui, [data-reka-popper-content-wrapper]) [data-slot='label'] {
+  margin-bottom: 0;
+}
+
+:where(.nvg-ui, [data-reka-popper-content-wrapper])
+  :where(button, [type='button'], [type='reset'], [type='submit']) {
+  background-color: transparent;
+  background-image: none;
+}
+
+[data-reka-popper-content-wrapper] {
+  z-index: 1100 !important;
+}

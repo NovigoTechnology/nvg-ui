@@ -1,3 +1,5 @@
+import './styles/frappe-ui.css';
+
 import ConfirmationService from 'primevue/confirmationservice';
 import DialogService from 'primevue/dialogservice';
 import { ToastService } from 'primevue';
