@@ -44,6 +44,8 @@ import translatableLocale from './utils/primeLocale';
 
 import { groupFields } from './functions/groupFields';
 import { call, frappeCall } from './libs/frappe-client';
+import { getPortalTarget } from './libs/portal';
+import { portalTargetKey } from 'frappe-ui/src/composables/usePortalTarget.ts';
 import { useFormatting } from './composables/useFormatting';
 
 import QuickEntry from './components/QuickEntry.vue';
@@ -123,6 +125,7 @@ export default {
     app.use(ConfirmationService);
     app.use(DialogService);
     app.use(ToastService);
+    app.provide(portalTargetKey, getPortalTarget());
 
     Object.entries(components).forEach(([name, cmp]) => app.component(name, cmp));
   },
