@@ -1,103 +1,34 @@
 <template>
-  <FloatLabel v-if="label" variant="on">
-    <DatePicker
-      :id="id"
-      :model-value="dateValue"
-      :date-format="pickerFormat"
-      :disabled="disabled"
-      :max-date="allowFutureDates ? null : today"
-      fluid
-      v-bind="$attrs"
-      @update:model-value="onUpdate"
-    >
-      <template #dropdownicon>
-        <svg class="icon icon-sm">
-          <use href="#icon-calendar" />
-        </svg>
-      </template>
-    </DatePicker>
-    <label :for="id">
-      {{ label }}
-      <span v-if="required" class="required">*</span>
-    </label>
-  </FloatLabel>
-  <DatePicker
-    v-else
-    :id="id"
-    :model-value="dateValue"
-    :date-format="pickerFormat"
-    :disabled="disabled"
-    :max-date="allowFutureDates ? null : today"
-    fluid
-    v-bind="$attrs"
-    @update:model-value="onUpdate"
-  >
-    <template #dropdownicon>
-      <svg class="icon icon-sm">
-        <use href="#icon-calendar" />
-      </svg>
-    </template>
-  </DatePicker>
+  <DatePicker :format="dateFormat" :max="allowFutureDates ? undefined : today" variant="outline" />
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import DatePicker from 'primevue/datepicker';
-import FloatLabel from 'primevue/floatlabel';
+import DatePicker from 'frappe-ui/src/components/DatePicker/DatePicker.vue';
 
-defineOptions({ inheritAttrs: false });
-
-const props = defineProps({
-  /** Date as the YYYY-MM-DD string Frappe stores, not a Date object. */
-  modelValue: { type: String, default: null },
-  label: { type: String, default: '' },
-  id: { type: String, default: () => `df-${Math.random().toString(36).slice(2, 8)}` },
-  /**
-   * Date format, in either Frappe's spelling ('dd-mm-yyyy') or PrimeVue's ('dd-mm-yy').
-   * Defaults to the site's System Settings format.
-   */
-  dateFormat: { type: String, default: '' },
-  disabled: { type: Boolean, default: false },
-  /** Marks the label with an asterisk, as EntitySelector does. */
-  required: { type: Boolean, default: false },
+/**
+ * frappe-ui's DatePicker as the desk shows dates: in the user's date format and, unless allowed,
+ * no later than today. Everything else (v-model, label, required, disabled...) passes straight
+ * through to the DatePicker. Outside the desk it falls back to DD-MM-YYYY and the browser's date.
+ */
+defineProps({
   /** By default the picker refuses dates after today; set to allow them. */
   allowFutureDates: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['update:modelValue']);
-
-const today = new Date();
-
-/**
- * PrimeVue's DatePicker reads 'yy' as a 4-digit year, while Frappe writes that as 'yyyy'.
- * Handing it the Frappe spelling untranslated renders the year twice ('06-08-20262026'),
- * so normalise here and accept both spellings from callers.
- */
-const pickerFormat = computed(() => {
-  const fmt = props.dateFormat || window.frappe?.boot?.sysdefaults?.date_format || 'dd-mm-yyyy';
-  return fmt.replace('yyyy', 'yy');
-});
+/** The user's date format (e.g. dd-mm-yyyy) in the uppercase tokens dayjs reads. */
+const dateFormat = (window.frappe?.datetime?.get_user_date_fmt?.() || 'dd-mm-yyyy').toUpperCase();
 
 /**
- * Bridges the YYYY-MM-DD string modelValue to the Date object the DatePicker expects.
- * Builds the Date from explicit y/m/d parts rather than `new Date(string)`, which parses
- * as UTC and lands on the previous day for anyone west of Greenwich.
+ * Today as YYYY-MM-DD, from frappe when present so it follows the system timezone.
+ * @returns {string}
  */
-const dateValue = computed(() => {
-  if (!props.modelValue) return null;
-  const [y, m, d] = props.modelValue.split('-');
-  return new Date(+y, +m - 1, +d);
-});
-
-/**
- * Converts the picker's Date back to a YYYY-MM-DD string from local parts (toISOString
- * would shift the date across timezones for the same reason as above).
- */
-const onUpdate = value => {
-  if (!value) return emit('update:modelValue', null);
-  const yyyy = value.getFullYear();
-  const mm = String(value.getMonth() + 1).padStart(2, '0');
-  const dd = String(value.getDate()).padStart(2, '0');
-  emit('update:modelValue', `${yyyy}-${mm}-${dd}`);
+const getToday = () => {
+  const fromFrappe = window.frappe?.datetime?.get_today?.();
+  if (fromFrappe) return fromFrappe;
+  const now = new Date();
+  const pad = value => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
+
+const today = getToday();
 </script>
