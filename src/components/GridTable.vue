@@ -59,7 +59,7 @@
               @click="openPopover($event, column, data, index)"
             />
           </div>
-          <LinkField
+          <GridLinkField
             v-else-if="column.type === 'Link'"
             :model-value="data[column.field]"
             :row="data"
@@ -251,7 +251,7 @@ import Popover from 'primevue/popover';
 import FloatLabel from 'primevue/floatlabel';
 import IconField from 'primevue/iconfield';
 import InputIcon from 'primevue/inputicon';
-import LinkField from './LinkField.vue';
+import GridLinkField from './GridLinkField.vue';
 import { sanitizeHtml } from '../utils/sanitizeHtml';
 import { useGridTable } from '../composables/useGridTable.js';
 import { computed } from 'vue';

@@ -54,10 +54,27 @@ export interface GridTableProps {
 }
 
 export interface LinkFieldProps {
-  field: FieldDefinition
-  modelValue?: Record<string, any>
+  doctype: string
+  modelValue?: string | null
+  label?: string
+  placeholder?: string
+  id?: string
+  required?: boolean
   disabled?: boolean
-  [key: string]: any
+  error?: string | string[] | Error
+  query?: string | null
+  filters?: Record<string, any>
+  customCall?: { method: string; args?: Record<string, any> } | null
+  pageLength?: number
+  showGoToDoc?: boolean
+  showAddButton?: boolean
+  showEditButton?: boolean
+  disableAdd?: boolean
+  disableEdit?: boolean
+  row?: Record<string, any> | null
+  field?: string
+  variant?: 'subtle' | 'outline' | 'ghost'
+  size?: 'xs' | 'sm' | 'md' | 'lg'
 }
 
 export interface QuickEntryProps {
