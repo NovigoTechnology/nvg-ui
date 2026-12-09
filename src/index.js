@@ -37,6 +37,7 @@ import GridTable from './components/GridTable.vue';
 import NumericField from './components/NumericField.vue';
 import DateField from './components/DateField.vue';
 import LinkField from './components/LinkField.vue';
+import DataGrid from './components/DataGrid.vue';
 
 import { useToast } from 'primevue/usetoast';
 import { useConfirm, usePrimeVue } from 'primevue';
@@ -173,6 +174,7 @@ export {
   NumericField,
   DateField,
   LinkField,
+  DataGrid,
 };
 
 export * from './frappe-ui.js';

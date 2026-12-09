@@ -140,6 +140,39 @@ export const PhoneField: DefineComponent<PhoneFieldProps>
 export const NumericField: DefineComponent<NumericFieldProps>
 export const DateField: DefineComponent<DateFieldProps>
 
+export interface DataGridColumn {
+  field?: string
+  label?: string
+  type?: 'Data' | 'Link' | 'Int' | 'Float' | 'Currency' | 'Percent' | 'Date' | 'Textarea' | 'Popover'
+  options?: string
+  cols?: number
+  readOnly?: boolean
+  class?: string
+  clearRow?: boolean
+  prefix?: string
+  componentProps?: Record<string, any>
+  fields?: DataGridColumn[]
+}
+
+export interface DataGridProps {
+  data?: Record<string, any>[]
+  columns: DataGridColumn[]
+  label?: string
+  emptyMessage?: string
+  pageLength?: number
+  filtersFields?: Record<string, { filters?: Record<string, any>; query?: string }>
+  readOnly?: boolean
+  showAddItem?: boolean
+  showDelRow?: boolean
+  allowRowDelete?: boolean
+  rowClick?: boolean
+  showCheck?: boolean
+  loading?: boolean
+  scrollHeight?: string
+}
+
+export const DataGrid: DefineComponent<DataGridProps>
+
 // PrimeVue Components Re-exports
 export { default as DataTable } from 'primevue/datatable'
 export { default as Column } from 'primevue/column'

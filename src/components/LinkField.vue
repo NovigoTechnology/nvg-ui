@@ -25,6 +25,7 @@
           variant="ghost"
           size="sm"
           :aria-label="__('Open {0}', [__(doctype)])"
+          tabindex="-1"
           @pointerdown.stop
           @click.stop="goToDoc"
         >
@@ -174,10 +175,14 @@ const formatValue = value => {
  * The search results, plus the selected value when the current results do not include it, so
  * the field can still show its label. That extra option is disabled: the combobox highlights the
  * first option, and Enter would otherwise pick the old value again instead of what was searched.
+ * Only the selected value goes through the row's formatter: the row holds that document's data
+ * (e.g. its item name), which would be wrong next to any other result.
  */
 const options = computed(() => {
   const value = props.modelValue;
-  const rows = results.value.map(row => ({ ...row, label: formatValue(row.value) || row.label }));
+  const rows = results.value.map(row =>
+    row.value === value ? { ...row, label: formatValue(value) || row.label } : row
+  );
   if (!value || rows.some(row => row.value === value)) return rows;
   const label = formatValue(value) || selectedLabel.value || value;
   return [{ value, label, disabled: true }, ...rows];
