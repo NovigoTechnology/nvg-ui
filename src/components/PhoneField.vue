@@ -80,13 +80,20 @@ const phoneNumber = ref('');
 const originalValue = ref(null);
 const errorMessage = ref('');
 
-/** Countries matching what was typed in the picker, by name or dialling code. */
+/**
+ * Countries matching what was typed in the picker, by name or dialling code. The selected one
+ * always stays in the list: the picker's button reads its flag and code from it, and would fall
+ * back to the bare country code while a search filters it out.
+ */
 const countryOptions = computed(() => {
   const query = countrySearch.value.trim().toLowerCase();
   return countries.value
     .filter(
       country =>
-        !query || country.country.toLowerCase().includes(query) || country.isd.includes(query)
+        !query ||
+        country === selectedCountry.value ||
+        country.country.toLowerCase().includes(query) ||
+        country.isd.includes(query)
     )
     .map(country => ({ value: country.code, label: country.isd, description: country.country }));
 });
