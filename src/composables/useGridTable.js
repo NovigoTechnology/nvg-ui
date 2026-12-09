@@ -3,7 +3,7 @@ import { debounce } from 'lodash-es';
 import InputText from 'primevue/inputtext';
 import Textarea from 'primevue/textarea';
 import DatePicker from 'primevue/datepicker';
-import NumericField from '../components/NumericField.vue';
+import GridNumericField from '../components/GridNumericField.vue';
 import { call } from '../libs/frappe-client';
 
 const NUMERIC_TYPES = ['Float', 'Currency', 'Int', 'Percent'];
@@ -273,7 +273,7 @@ export function useGridTable(props, emit) {
    * @returns {import('vue').Component} Vue component reference
    */
   const getComponent = column => {
-    if (['Int', 'Float', 'Currency', 'Percent'].includes(column.type)) return NumericField;
+    if (['Int', 'Float', 'Currency', 'Percent'].includes(column.type)) return GridNumericField;
     if (column.type === 'Textarea') return Textarea;
     if (column.type === 'Date') return DatePicker;
     return InputText;
