@@ -2,6 +2,42 @@
   <div ref="root" class="nvg-table space-y-1.5">
     <div v-if="label" class="text-sm text-ink-gray-6">{{ label }}</div>
 
+    <div v-if="showScanbar && !readOnly" class="max-w-sm">
+      <TextInput
+        v-model="barcode"
+        :placeholder="__('Scan Barcode')"
+        :aria-label="__('Scan Barcode')"
+        variant="outline"
+        @keydown.enter.prevent="emitBarcode"
+      >
+        <template #suffix>
+          <Button
+            variant="ghost"
+            size="sm"
+            :aria-label="__('Scan with camera')"
+            @click="emit('barcodeCameraScan')"
+          >
+            <template #icon>
+              <svg
+                viewBox="0 0 24 24"
+                class="size-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M11 8v8M15 8v8M18 8v8"
+                />
+              </svg>
+            </template>
+          </Button>
+        </template>
+      </TextInput>
+    </div>
+
     <div class="nvg-table__frame overflow-auto rounded-lg" :style="{ maxHeight: scrollHeight }">
       <div class="min-w-full" role="table">
         <div
@@ -231,8 +267,8 @@
       </div>
     </div>
 
-    <div v-if="!readOnly && showAddItem" class="flex gap-2">
-      <Button :label="__('Add Row')" @click="addRow">
+    <div v-if="!readOnly && (showAddItem || showAddMultiple)" class="flex gap-2">
+      <Button v-if="showAddItem" :label="__('Add Row')" @click="addRow">
         <template #prefix>
           <svg
             viewBox="0 0 24 24"
@@ -248,19 +284,107 @@
           </svg>
         </template>
       </Button>
+      <Button
+        v-if="showAddMultiple && addMultipleLinkColumn"
+        :label="__('Add Multiple')"
+        @click="openAddMultiple"
+      >
+        <template #prefix>
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+          </svg>
+        </template>
+      </Button>
     </div>
+
+    <Dialog v-model:open="addMultipleOpen" :title="__('Add Multiple')" size="lg">
+      <div v-if="pendingItem" class="flex flex-col gap-3">
+        <div>
+          <div class="text-base text-ink-gray-8">{{ pendingItem.label }}</div>
+          <div
+            v-if="pendingItem.description"
+            class="text-sm text-ink-gray-5"
+            v-html="sanitizeHtml(pendingItem.description)"
+          />
+        </div>
+        <NumericField
+          ref="pendingQtyField"
+          v-model="pendingQty"
+          :label="addMultipleQtyColumn?.label || __('Quantity')"
+          :precision="addMultipleQtyColumn?.type === 'Int' ? 0 : null"
+          :min="0"
+          @keydown.enter="confirmPendingItem"
+        />
+        <div class="flex justify-end gap-2">
+          <Button :label="__('Back')" @click="pendingItem = null" />
+          <Button variant="solid" :label="__('Add')" @click="confirmPendingItem" />
+        </div>
+      </div>
+      <div v-else class="flex flex-col gap-3">
+        <TextInput
+          v-model="addMultipleSearch"
+          :placeholder="__('Search...')"
+          :aria-label="__('Search')"
+          variant="outline"
+          @keydown.enter.prevent="searchAddMultipleNow"
+        />
+        <div class="max-h-80 overflow-y-auto rounded-lg border border-outline-gray-2">
+          <button
+            v-for="result in addMultipleResults"
+            :key="result.value"
+            type="button"
+            class="flex w-full flex-col items-start border-b border-outline-gray-1 px-3 py-2 text-left last:border-b-0 hover:bg-surface-gray-2 focus-visible:bg-surface-gray-2 focus-visible:outline-none"
+            @click="pickItem(result)"
+          >
+            <span class="text-base text-ink-gray-8">{{ result.label }}</span>
+            <span
+              v-if="result.description"
+              class="text-sm text-ink-gray-5"
+              v-html="sanitizeHtml(result.description)"
+            />
+          </button>
+          <div
+            v-if="addMultipleSearched && !addMultipleResults.length"
+            class="px-3 py-4 text-center text-sm text-ink-gray-5"
+          >
+            {{ __('No results found') }}
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm text-ink-gray-5">
+          <span>{{ addedSummary }}</span>
+          <Button
+            :label="__('Load more')"
+            :disabled="!addMultipleHasMore"
+            @click="loadMoreAddMultiple"
+          />
+        </div>
+      </div>
+    </Dialog>
   </div>
 </template>
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
+import { debounce } from 'lodash-es';
 import Button from 'frappe-ui/src/components/Button/Button.vue';
+import Dialog from 'frappe-ui/src/components/Dialog/Dialog.vue';
 import Popover from 'frappe-ui/src/components/Popover/Popover.vue';
 import Textarea from 'frappe-ui/src/components/Textarea/Textarea.vue';
 import TextInput from 'frappe-ui/src/components/TextInput/TextInput.vue';
 import DateField from './DateField.vue';
 import LinkField from './LinkField.vue';
 import NumericField from './NumericField.vue';
+import { call } from '../libs/frappe-client';
+import { sanitizeHtml } from '../utils/sanitizeHtml';
 
 const NUMERIC_TYPES = ['Int', 'Float', 'Currency', 'Percent'];
 
@@ -300,6 +424,13 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
   /** Height after which the rows scroll under a fixed header. */
   scrollHeight: { type: String, default: '300px' },
+  /** Shows a barcode field above the rows; what is scanned is emitted as `barcodeScanned`. */
+  showScanbar: { type: Boolean, default: false },
+  /**
+   * Shows the Add Multiple button: a search over the first Link column that adds one row per
+   * picked document, with the quantity asked for each.
+   */
+  showAddMultiple: { type: Boolean, default: false },
 });
 
 const emit = defineEmits([
@@ -310,6 +441,8 @@ const emit = defineEmits([
   'itemSelected',
   'rowClick',
   'selectionChange',
+  'barcodeScanned',
+  'barcodeCameraScan',
 ]);
 
 const root = ref(null);
@@ -527,6 +660,130 @@ const toggleAll = () => {
     'selectionChange',
     rows.value.filter(item => item.__checked)
   );
+};
+
+const barcode = ref('');
+
+/** Emits the scanned code and empties the field for the next one. */
+const emitBarcode = () => {
+  const value = barcode.value?.trim();
+  if (!value) return;
+  emit('barcodeScanned', value);
+  barcode.value = '';
+};
+
+/** Scanners type the code and end it with Enter; one that does not is taken after a pause. */
+const emitBarcodeAfterPause = debounce(emitBarcode, 500);
+
+watch(barcode, value => {
+  if (value) emitBarcodeAfterPause();
+  else emitBarcodeAfterPause.cancel();
+});
+
+/** The column Add Multiple searches: the first Link column. */
+const addMultipleLinkColumn = computed(() => props.columns.find(column => column.type === 'Link'));
+
+/** The column that takes the quantity: the one marked `addMultipleQtyField`, else the first Int or Float. */
+const addMultipleQtyColumn = computed(
+  () =>
+    props.columns.find(column => column.addMultipleQtyField) ||
+    props.columns.find(column => column.type === 'Int' || column.type === 'Float')
+);
+
+const addMultipleOpen = ref(false);
+const addMultipleSearch = ref('');
+const addMultipleResults = ref([]);
+const addMultipleSearched = ref(false);
+const addMultipleHasMore = ref(false);
+const addMultiplePageLength = ref(props.pageLength);
+const addedCount = ref(0);
+const pendingItem = ref(null);
+const pendingQty = ref(1);
+const pendingQtyField = ref(null);
+
+const addedSummary = computed(() => (addedCount.value ? __('{0} added', [addedCount.value]) : ''));
+
+/**
+ * Searches the Add Multiple column's doctype with its query and filters, like its Link cells.
+ * @param {boolean} [reset] - Starts again from the first page.
+ */
+const searchAddMultiple = async (reset = false) => {
+  const column = addMultipleLinkColumn.value;
+  if (!column) return;
+  if (reset) addMultiplePageLength.value = props.pageLength;
+  const settings = props.filtersFields[column.field] || {};
+  const results = await call('frappe.desk.search.search_link', {
+    doctype: column.options,
+    txt: addMultipleSearch.value,
+    page_length: addMultiplePageLength.value,
+    filters: settings.filters || {},
+    ...(settings.query ? { query: settings.query } : {}),
+  });
+  addMultipleSearched.value = true;
+  addMultipleResults.value = (results || []).map(result => ({
+    value: result.value,
+    label: result.label || result.value,
+    description: result.description || '',
+  }));
+  addMultipleHasMore.value = (results || []).length >= addMultiplePageLength.value;
+};
+
+/** Searches as the user types, once they pause, so clearing the text lists everything again. */
+const searchAddMultipleWhileTyping = debounce(() => searchAddMultiple(true), 300);
+
+watch(addMultipleSearch, () => {
+  if (addMultipleOpen.value) searchAddMultipleWhileTyping();
+});
+
+/** Enter searches right away instead of waiting for the pause. */
+const searchAddMultipleNow = () => {
+  searchAddMultipleWhileTyping.cancel();
+  searchAddMultiple(true);
+};
+
+const loadMoreAddMultiple = () => {
+  addMultiplePageLength.value += props.pageLength;
+  searchAddMultiple();
+};
+
+const openAddMultiple = () => {
+  searchAddMultipleWhileTyping.cancel();
+  addMultipleSearch.value = '';
+  addMultipleResults.value = [];
+  addMultipleSearched.value = false;
+  addedCount.value = 0;
+  pendingItem.value = null;
+  addMultipleOpen.value = true;
+  searchAddMultiple(true);
+};
+
+/** @param {{ value: string, label: string }} result */
+const pickItem = async result => {
+  pendingItem.value = result;
+  pendingQty.value = 1;
+  await nextTick();
+  pendingQtyField.value?.$el?.querySelector?.('input')?.focus();
+};
+
+/**
+ * Adds a row for the picked document with the quantity typed, reports it as `itemSelected` so the
+ * caller fills the rest, and goes back to the results to pick the next one.
+ */
+const confirmPendingItem = () => {
+  const column = addMultipleLinkColumn.value;
+  if (!column || !pendingItem.value || !pendingQty.value) return;
+  const row = { idx: rows.value.length + 1 };
+  props.columns.forEach(item => resetFields(row, item));
+  row[column.field] = pendingItem.value.value;
+  if (addMultipleQtyColumn.value) row[addMultipleQtyColumn.value.field] = pendingQty.value;
+  rows.value.push(row);
+  const index = rows.value.length - 1;
+  const added = rows.value[index];
+  emit('update:data', rows.value);
+  emit('rowAdd', added);
+  onItemSelected(added, index, column, pendingItem.value);
+  addedCount.value += 1;
+  pendingItem.value = null;
 };
 
 defineExpose({ addRow, removeRow });
