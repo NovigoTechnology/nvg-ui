@@ -20,6 +20,16 @@
       :empty-text="__('No results found')"
       @update:model-value="onSelect"
     >
+      <template #item-label="{ item }">
+        <div class="min-w-0">
+          <div class="truncate leading-tighter">{{ item.label }}</div>
+          <div
+            v-if="item.description"
+            class="text-p-sm text-ink-gray-5"
+            v-html="sanitizeHtml(item.description)"
+          />
+        </div>
+      </template>
       <template v-if="showGoToDoc && modelValue && !disabled" #suffix>
         <Button
           variant="ghost"
@@ -99,6 +109,7 @@ import { debounce } from 'lodash-es';
 import Button from 'frappe-ui/src/components/Button/Button.vue';
 import Combobox from 'frappe-ui/src/components/Combobox/Combobox.vue';
 import { call } from '../libs/frappe-client';
+import { sanitizeHtml } from '../utils/sanitizeHtml';
 
 /**
  * Link field on frappe-ui's Combobox: searches `doctype` on the server as the user types, the way

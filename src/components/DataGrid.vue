@@ -325,18 +325,21 @@
           @keydown.enter="confirmPendingItem"
         />
         <div class="flex justify-end gap-2">
-          <Button :label="__('Back')" @click="pendingItem = null" />
+          <Button :label="__('Back')" @click="backToResults" />
           <Button variant="solid" :label="__('Add')" @click="confirmPendingItem" />
         </div>
       </div>
       <div v-else class="flex flex-col gap-3">
-        <TextInput
-          v-model="addMultipleSearch"
-          :placeholder="__('Search...')"
-          :aria-label="__('Search')"
-          variant="outline"
-          @keydown.enter.prevent="searchAddMultipleNow"
-        />
+        <div autofocus>
+          <TextInput
+            ref="addMultipleSearchField"
+            v-model="addMultipleSearch"
+            :placeholder="__('Search...')"
+            :aria-label="__('Search')"
+            variant="outline"
+            @keydown.enter.prevent="searchAddMultipleNow"
+          />
+        </div>
         <div class="max-h-80 overflow-y-auto rounded-lg border border-outline-gray-2">
           <button
             v-for="result in addMultipleResults"
@@ -700,6 +703,7 @@ const addedCount = ref(0);
 const pendingItem = ref(null);
 const pendingQty = ref(1);
 const pendingQtyField = ref(null);
+const addMultipleSearchField = ref(null);
 
 const addedSummary = computed(() => (addedCount.value ? __('{0} added', [addedCount.value]) : ''));
 
@@ -757,12 +761,28 @@ const openAddMultiple = () => {
   searchAddMultiple(true);
 };
 
+/**
+ * Puts the caret back in the search box after the quantity step, so typing goes there and not to
+ * the page behind (where the desk's keyboard shortcuts would catch it). On opening, the box's
+ * `autofocus` wrapper does it.
+ */
+const focusAddMultipleSearch = async () => {
+  await nextTick();
+  requestAnimationFrame(() => addMultipleSearchField.value?.$el?.querySelector?.('input')?.focus());
+};
+
 /** @param {{ value: string, label: string }} result */
 const pickItem = async result => {
   pendingItem.value = result;
   pendingQty.value = 1;
   await nextTick();
   pendingQtyField.value?.$el?.querySelector?.('input')?.focus();
+};
+
+/** Leaves the quantity step without adding and returns to the search. */
+const backToResults = () => {
+  pendingItem.value = null;
+  focusAddMultipleSearch();
 };
 
 /**
@@ -784,6 +804,7 @@ const confirmPendingItem = () => {
   onItemSelected(added, index, column, pendingItem.value);
   addedCount.value += 1;
   pendingItem.value = null;
+  focusAddMultipleSearch();
 };
 
 defineExpose({ addRow, removeRow });
