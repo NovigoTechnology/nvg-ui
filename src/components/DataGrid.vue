@@ -306,69 +306,72 @@
       </Button>
     </div>
 
-    <Dialog v-model:open="addMultipleOpen" :title="__('Add Multiple')" size="lg">
-      <div v-if="pendingItem" class="flex flex-col gap-3">
-        <div>
-          <div class="text-base text-ink-gray-8">{{ pendingItem.label }}</div>
-          <div
-            v-if="pendingItem.description"
-            class="text-sm text-ink-gray-5"
-            v-html="sanitizeHtml(pendingItem.description)"
-          />
-        </div>
-        <NumericField
-          ref="pendingQtyField"
-          v-model="pendingQty"
-          :label="addMultipleQtyColumn?.label || __('Quantity')"
-          :precision="addMultipleQtyColumn?.type === 'Int' ? 0 : null"
-          :min="0"
-          @keydown.enter="confirmPendingItem"
-        />
-        <div class="flex justify-end gap-2">
-          <Button :label="__('Back')" @click="backToResults" />
-          <Button variant="solid" :label="__('Add')" @click="confirmPendingItem" />
-        </div>
-      </div>
-      <div v-else class="flex flex-col gap-3">
-        <div autofocus>
-          <TextInput
-            ref="addMultipleSearchField"
-            v-model="addMultipleSearch"
-            :placeholder="__('Search...')"
-            :aria-label="__('Search')"
-            variant="outline"
-            @keydown.enter.prevent="searchAddMultipleNow"
-          />
-        </div>
-        <div class="max-h-80 overflow-y-auto rounded-lg border border-outline-gray-2">
-          <button
-            v-for="result in addMultipleResults"
-            :key="result.value"
-            type="button"
-            class="flex w-full flex-col items-start border-b border-outline-gray-1 px-3 py-2 text-left last:border-b-0 hover:bg-surface-gray-2 focus-visible:bg-surface-gray-2 focus-visible:outline-none"
-            @click="pickItem(result)"
-          >
-            <span class="text-base text-ink-gray-8">{{ result.label }}</span>
-            <span
-              v-if="result.description"
+    <Dialog v-model:open="addMultipleOpen" size="lg" bare>
+      <DialogHeader :title="__('Add Multiple')" @close="addMultipleOpen = false" />
+      <div class="nvg-dialog-body">
+        <div v-if="pendingItem" class="flex flex-col gap-3">
+          <div>
+            <div class="text-base text-ink-gray-8">{{ pendingItem.label }}</div>
+            <div
+              v-if="pendingItem.description"
               class="text-sm text-ink-gray-5"
-              v-html="sanitizeHtml(result.description)"
+              v-html="sanitizeHtml(pendingItem.description)"
             />
-          </button>
-          <div
-            v-if="addMultipleSearched && !addMultipleResults.length"
-            class="px-3 py-4 text-center text-sm text-ink-gray-5"
-          >
-            {{ __('No results found') }}
+          </div>
+          <NumericField
+            ref="pendingQtyField"
+            v-model="pendingQty"
+            :label="addMultipleQtyColumn?.label || __('Quantity')"
+            :precision="addMultipleQtyColumn?.type === 'Int' ? 0 : null"
+            :min="0"
+            @keydown.enter="confirmPendingItem"
+          />
+          <div class="flex justify-end gap-2">
+            <Button :label="__('Back')" @click="backToResults" />
+            <Button variant="solid" :label="__('Add')" @click="confirmPendingItem" />
           </div>
         </div>
-        <div class="flex items-center justify-between text-sm text-ink-gray-5">
-          <span>{{ addedSummary }}</span>
-          <Button
-            :label="__('Load more')"
-            :disabled="!addMultipleHasMore"
-            @click="loadMoreAddMultiple"
-          />
+        <div v-else class="flex flex-col gap-3">
+          <div autofocus>
+            <TextInput
+              ref="addMultipleSearchField"
+              v-model="addMultipleSearch"
+              :placeholder="__('Search...')"
+              :aria-label="__('Search')"
+              variant="outline"
+              @keydown.enter.prevent="searchAddMultipleNow"
+            />
+          </div>
+          <div class="max-h-80 overflow-y-auto rounded-lg border border-outline-gray-2">
+            <button
+              v-for="result in addMultipleResults"
+              :key="result.value"
+              type="button"
+              class="flex w-full flex-col items-start border-b border-outline-gray-1 px-3 py-2 text-left last:border-b-0 hover:bg-surface-gray-2 focus-visible:bg-surface-gray-2 focus-visible:outline-none"
+              @click="pickItem(result)"
+            >
+              <span class="text-base text-ink-gray-8">{{ result.label }}</span>
+              <span
+                v-if="result.description"
+                class="text-sm text-ink-gray-5"
+                v-html="sanitizeHtml(result.description)"
+              />
+            </button>
+            <div
+              v-if="addMultipleSearched && !addMultipleResults.length"
+              class="px-3 py-4 text-center text-sm text-ink-gray-5"
+            >
+              {{ __('No results found') }}
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-sm text-ink-gray-5">
+            <span>{{ addedSummary }}</span>
+            <Button
+              :label="__('Load more')"
+              :disabled="!addMultipleHasMore"
+              @click="loadMoreAddMultiple"
+            />
+          </div>
         </div>
       </div>
     </Dialog>
@@ -380,6 +383,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { debounce } from 'lodash-es';
 import Button from 'frappe-ui/src/components/Button/Button.vue';
 import Dialog from 'frappe-ui/src/components/Dialog/Dialog.vue';
+import DialogHeader from './DialogHeader.vue';
 import Popover from 'frappe-ui/src/components/Popover/Popover.vue';
 import Textarea from 'frappe-ui/src/components/Textarea/Textarea.vue';
 import TextInput from 'frappe-ui/src/components/TextInput/TextInput.vue';
@@ -481,11 +485,14 @@ const allChecked = computed(() => rows.value.length > 0 && rows.value.every(row 
 const isNumeric = column => NUMERIC_TYPES.includes(column?.type);
 
 /**
- * Numbers line up on the right, and so does a Popover column whose previewed field is a number.
+ * Numbers line up on the right, and so does a Popover column whose previewed field is a number or
+ * a column whose `class` asks for it with `text-right` (cells are flex, so the class alone won't).
  * @param {Object} column
  */
 const alignsEnd = column =>
-  isNumeric(column) || (column.type === 'Popover' && isNumeric(column.fields?.[0]));
+  isNumeric(column) ||
+  (column.type === 'Popover' && isNumeric(column.fields?.[0])) ||
+  /(^|\s)text-right(\s|$)/.test(column.class || '');
 
 /** @param {Object} column */
 const isEditable = column => !props.readOnly && !column.readOnly;

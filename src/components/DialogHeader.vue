@@ -1,0 +1,74 @@
+<template>
+  <header class="nvg-dialog__header">
+    <DialogTitle class="nvg-dialog__title">{{ title }}</DialogTitle>
+    <button
+      type="button"
+      class="nvg-dialog__close"
+      :aria-label="__('Close')"
+      @click="emit('close')"
+    >
+      ×
+    </button>
+  </header>
+</template>
+
+<script setup>
+import { DialogTitle } from 'reka-ui';
+
+/**
+ * Header shared by every nvg-ui dialog, styled like Desk modals: the title, a bottom border and a
+ * small × button. Goes first inside a frappe-ui Dialog rendered with `bare`.
+ */
+defineProps({
+  title: { type: String, default: '' },
+});
+
+const emit = defineEmits(['close']);
+</script>
+
+<style>
+.nvg-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--margin-sm, 8px);
+  padding: var(--padding-sm, 8px) var(--padding-md, 15px);
+  border-bottom: 1px solid var(--border-color, #ededed);
+}
+
+.nvg-dialog__title {
+  margin: 0;
+  font-size: var(--text-lg, 18px);
+  font-weight: var(--font-weight-medium, 500);
+  line-height: 2em;
+  color: var(--text-color, #171717);
+}
+
+.nvg-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius, 8px);
+  background: var(--fg-color, #fff);
+  color: var(--gray-600, #7c7c7c);
+  font-size: var(--text-lg, 18px);
+  line-height: 1;
+  box-shadow:
+    rgba(0, 0, 0, 0.1) 0 2px 5px -1px,
+    rgba(0, 0, 0, 0.1) 0 1px 3px -1px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.nvg-dialog__close:hover,
+.nvg-dialog__close:focus-visible {
+  background: var(--gray-100, #f3f3f3);
+  color: var(--gray-700, #525252);
+  outline: none;
+}
+</style>

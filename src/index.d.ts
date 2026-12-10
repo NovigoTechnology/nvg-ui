@@ -179,7 +179,22 @@ export { default as Column } from 'primevue/column'
 export { default as Paginator } from 'primevue/paginator'
 export { default as Menu } from 'primevue/menu'
 export { default as Checkbox } from 'primevue/checkbox'
-export { default as DynamicDialog } from 'primevue/dynamicdialog'
+export interface DialogOpenOptions {
+  /** header, dismissableMask, position ('top' | 'center'), class (nagus-dialog--sm|md|lg) */
+  props?: Record<string, any>
+  data?: any
+  onClose?: (result: { data: any; type: string }) => void
+}
+
+export interface DialogInstance {
+  data: any
+  options: DialogOpenOptions
+  close: (params?: any) => void
+}
+
+export function useDialog(): {
+  open: (component: any, options?: DialogOpenOptions) => DialogInstance
+}
 export { default as Tag } from 'primevue/tag'
 export { default as ButtonGroup } from 'primevue/buttongroup'
 export { default as Stepper } from 'primevue/stepper'
@@ -199,7 +214,6 @@ export { MultiSelect } from 'primevue'
 
 // PrimeVue Services
 export { default as ConfirmationService } from 'primevue/confirmationservice'
-export { default as DialogService } from 'primevue/dialogservice'
 export { ToastService } from 'primevue'
 
 // PrimeVue Composables
