@@ -217,7 +217,21 @@ export { default as ConfirmationService } from 'primevue/confirmationservice'
 export { ToastService } from 'primevue'
 
 // PrimeVue Composables
-export { useToast, useConfirm, usePrimeVue } from 'primevue'
+export { useToast, usePrimeVue } from 'primevue'
+
+export interface ConfirmOptions {
+  message?: string
+  header?: string
+  acceptLabel?: string
+  rejectLabel?: string
+  accept?: () => void
+  reject?: () => void
+  onHide?: () => void
+}
+
+export function useConfirm(): {
+  require: (options: ConfirmOptions) => void
+}
 
 // PrimeVue Config
 export { default as PrimeVue } from 'primevue/config'
