@@ -1,6 +1,7 @@
 <template>
   <header class="nvg-dialog__header">
     <DialogTitle class="nvg-dialog__title">{{ title }}</DialogTitle>
+    <DialogDescription class="sr-only">{{ description || title }}</DialogDescription>
     <button
       type="button"
       class="nvg-dialog__close"
@@ -13,14 +14,17 @@
 </template>
 
 <script setup>
-import { DialogTitle } from 'reka-ui';
+import { DialogDescription, DialogTitle } from 'reka-ui';
 
 /**
  * Header shared by every nvg-ui dialog, styled like Desk modals: the title, a bottom border and a
- * small × button. Goes first inside a frappe-ui Dialog rendered with `bare`.
+ * small × button. Goes first inside a frappe-ui Dialog rendered with `bare`. It also gives the
+ * dialog the accessible description reka-ui asks for, hidden on screen (the title when none is given).
  */
 defineProps({
   title: { type: String, default: '' },
+  /** Read by screen readers only. */
+  description: { type: String, default: '' },
 });
 
 const emit = defineEmits(['close']);

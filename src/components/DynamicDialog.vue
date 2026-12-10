@@ -8,7 +8,11 @@
     @after-leave="emit('afterLeave')"
   >
     <div ref="contentEl" class="nvg-dialog">
-      <DialogHeader :title="dialogProps.header" @close="dialogRef.value.close()" />
+      <DialogHeader
+        :title="dialogProps.header"
+        :description="dialogProps.description"
+        @close="dialogRef.value.close()"
+      />
       <div class="nvg-dialog-body" :class="bodyClass">
         <component :is="component" />
       </div>
@@ -102,8 +106,9 @@ const bodyClass = computed(() =>
     .filter(name => name && !/--(sm|md|lg)$/.test(name))
 );
 
-/** The nagus-dialog--sm|md|lg widths, as frappe-ui sizes. */
+/** A frappe-ui `size` from the caller, or the nagus-dialog--sm|md|lg widths as frappe-ui sizes. */
 const size = computed(() => {
+  if (dialogProps.value.size) return dialogProps.value.size;
   const classes = String(dialogProps.value.class || '');
   if (classes.includes('--sm')) return 'lg';
   if (classes.includes('--lg')) return '4xl';
