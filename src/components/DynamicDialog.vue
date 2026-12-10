@@ -46,12 +46,10 @@ provide('dialogRef', props.dialogRef);
 const dialogProps = computed(() => props.dialogRef.value.options?.props || {});
 
 const contentEl = ref(null);
-const PRIMEVUE_OVERLAY = 'body > [data-pc-section="overlay"]';
 
 /**
  * How the user last tried to dismiss the dialog: 'backdrop' (a press on the dimmed area), 'other'
- * (a press elsewhere outside the content, like a PrimeVue dropdown portaled to <body>), 'overlay'
- * (Escape while one of those dropdowns is open, which only closes the dropdown) or 'escape'.
+ * (a press elsewhere outside the content, like a toast) or 'escape'.
  */
 let dismissedBy = null;
 
@@ -71,8 +69,7 @@ function trackPointer(event) {
 
 /** @param {KeyboardEvent} event */
 function trackKey(event) {
-  if (event.key !== 'Escape') return;
-  dismissedBy = document.querySelector(PRIMEVUE_OVERLAY) ? 'overlay' : 'escape';
+  if (event.key === 'Escape') dismissedBy = 'escape';
 }
 
 /** Closes the dialog when the user dismisses it, unless that way of dismissing is turned off. */
@@ -118,10 +115,6 @@ const size = computed(() => {
 </script>
 
 <style>
-body > [data-pc-section='overlay'] {
-  pointer-events: auto;
-}
-
 .nvg-dialog-body {
   padding: var(--padding-md, 15px);
 }
