@@ -13,6 +13,7 @@ import Menu from 'primevue/menu';
 import Checkbox from 'primevue/checkbox';
 import { setDialogAppContext, useDialog } from './libs/dialog';
 import { useConfirm } from './libs/confirm';
+import { mountToastProvider } from './libs/toast';
 import Tag from 'primevue/tag';
 import Button from 'primevue/button';
 import ButtonGroup from 'primevue/buttongroup';
@@ -129,6 +130,7 @@ export default {
     app.provide(portalTargetKey, getPortalTarget());
     scopeMountTarget(app);
     setDialogAppContext(app._context);
+    mountToastProvider();
 
     Object.entries(components).forEach(([name, cmp]) => app.component(name, cmp));
   },
