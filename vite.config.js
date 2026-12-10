@@ -13,6 +13,7 @@ function getGlobalName(id) {
   // Core libraries
   if (id === 'vue') return 'Vue';
   if (id === 'primevue') return 'PrimeVue';
+  if (id === 'frappe-ui') return 'FrappeUI';
   if (id === 'lodash-es') return '_';
   if (id === 'mitt') return 'mitt';
 
@@ -54,6 +55,9 @@ export default defineConfig(({ command }) => {
           // Externalize dependencies to reduce bundle size
           external: [
             'vue',
+            'frappe-ui',
+            /^frappe-ui\/.*/,
+            'reka-ui',
             'primevue',
             /^primevue\/.*/, // All PrimeVue sub-imports
             '@primeuix/themes',

@@ -128,7 +128,6 @@ export { default as Menu } from 'primevue/menu'
 export { default as Checkbox } from 'primevue/checkbox'
 export { default as DynamicDialog } from 'primevue/dynamicdialog'
 export { default as Tag } from 'primevue/tag'
-export { default as Button } from 'primevue/button'
 export { default as ButtonGroup } from 'primevue/buttongroup'
 export { default as Stepper } from 'primevue/stepper'
 export { default as StepList } from 'primevue/steplist'
@@ -138,13 +137,10 @@ export { default as StepPanel } from 'primevue/steppanel'
 export { default as ConfirmDialog } from 'primevue/confirmdialog'
 export { default as Toast } from 'primevue/toast'
 export { default as InputText } from 'primevue/inputtext'
-export { default as DatePicker } from 'primevue/datepicker'
 export { default as InputNumber } from 'primevue/inputnumber'
-export { default as Dialog } from 'primevue/dialog'
 export { default as FileUpload } from 'primevue/fileupload'
 export { default as Image } from 'primevue/image'
 export { default as Divider } from 'primevue/divider'
-export { default as Select } from 'primevue/select'
 export { default as Calendar } from 'primevue/calendar'
 export { MultiSelect } from 'primevue'
 
@@ -211,3 +207,26 @@ export function useFormatting(store: FormattingStore): FormattingHelpers
 // Plugin Installation
 declare const plugin: Plugin
 export default plugin
+
+export {
+  portalTargetKey,
+  Button,
+  TextInput,
+  Select,
+  DatePicker,
+  Textarea,
+  Combobox,
+  Dialog,
+  Popover,
+  Spinner,
+} from 'frappe-ui'
+export { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from 'frappe-ui/list'
+export {
+  StepperIndicator,
+  StepperItem,
+  StepperRoot,
+  StepperSeparator,
+  StepperTitle,
+  StepperTrigger,
+  DialogTitle,
+} from 'reka-ui'
