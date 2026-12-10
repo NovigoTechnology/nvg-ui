@@ -4,8 +4,8 @@
     :model-value="text"
     inputmode="decimal"
     variant="outline"
-    @update:model-value="value => (text = value)"
-    @focus="$event.target.select()"
+    @update:model-value="onType"
+    @focus="onFocus"
     @blur="commit"
     @keydown.enter="commit"
     @beforeinput="onlyNumbers"
@@ -16,7 +16,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import TextInput from 'frappe-ui/src/components/TextInput/TextInput.vue';
 
 /**
@@ -95,14 +95,41 @@ const clamp = value => {
 
 const text = ref('');
 
+/** The input while it has focus, so a value arriving then can select the new text again. */
+let focusedInput = null;
+let typedSinceFocus = false;
+
 watch(
   () => props.modelValue,
-  value => (text.value = display(value)),
+  async value => {
+    text.value = display(value);
+    if (!focusedInput || typedSinceFocus) return;
+    await nextTick();
+    focusedInput?.select();
+  },
   { immediate: true }
 );
 
+/**
+ * Selects the number on focus, so typing replaces it. A value that arrives while the field is
+ * focused and untouched (e.g. a price filled in after picking an item) is selected again.
+ * @param {FocusEvent} event
+ */
+const onFocus = event => {
+  focusedInput = event.target;
+  typedSinceFocus = false;
+  focusedInput.select();
+};
+
+/** @param {string} value */
+const onType = value => {
+  typedSinceFocus = true;
+  text.value = value;
+};
+
 /** Reads what was typed, emits it as a number (null when empty) and shows it formatted. */
 const commit = () => {
+  focusedInput = null;
   const value =
     String(text.value ?? '').trim() === '' ? null : clamp(parse(text.value, decimals()));
   emit('update:modelValue', value);

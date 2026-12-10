@@ -20,11 +20,22 @@
       :empty-text="__('No results found')"
       @update:model-value="onSelect"
     >
+      <template #item-label="{ item }">
+        <div class="min-w-0">
+          <div class="truncate leading-tighter">{{ item.label }}</div>
+          <div
+            v-if="item.description"
+            class="text-p-sm text-ink-gray-5"
+            v-html="sanitizeHtml(item.description)"
+          />
+        </div>
+      </template>
       <template v-if="showGoToDoc && modelValue && !disabled" #suffix>
         <Button
           variant="ghost"
           size="sm"
           :aria-label="__('Open {0}', [__(doctype)])"
+          tabindex="-1"
           @pointerdown.stop
           @click.stop="goToDoc"
         >
@@ -98,6 +109,7 @@ import { debounce } from 'lodash-es';
 import Button from 'frappe-ui/src/components/Button/Button.vue';
 import Combobox from 'frappe-ui/src/components/Combobox/Combobox.vue';
 import { call } from '../libs/frappe-client';
+import { sanitizeHtml } from '../utils/sanitizeHtml';
 
 /**
  * Link field on frappe-ui's Combobox: searches `doctype` on the server as the user types, the way
@@ -174,10 +186,14 @@ const formatValue = value => {
  * The search results, plus the selected value when the current results do not include it, so
  * the field can still show its label. That extra option is disabled: the combobox highlights the
  * first option, and Enter would otherwise pick the old value again instead of what was searched.
+ * Only the selected value goes through the row's formatter: the row holds that document's data
+ * (e.g. its item name), which would be wrong next to any other result.
  */
 const options = computed(() => {
   const value = props.modelValue;
-  const rows = results.value.map(row => ({ ...row, label: formatValue(row.value) || row.label }));
+  const rows = results.value.map(row =>
+    row.value === value ? { ...row, label: formatValue(value) || row.label } : row
+  );
   if (!value || rows.some(row => row.value === value)) return rows;
   const label = formatValue(value) || selectedLabel.value || value;
   return [{ value, label, disabled: true }, ...rows];
