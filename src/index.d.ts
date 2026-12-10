@@ -120,11 +120,10 @@ export interface DateFieldProps {
   modelValue?: string | null
   label?: string
   id?: string
-  /** Frappe ('dd-mm-yyyy') or PrimeVue ('dd-mm-yy') spelling; defaults to System Settings. */
-  dateFormat?: string
   disabled?: boolean
   required?: boolean
   allowFutureDates?: boolean
+  [key: string]: any
 }
 
 // Component Exports
