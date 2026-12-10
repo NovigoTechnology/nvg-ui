@@ -1,291 +1,245 @@
 <template>
   <Dialog
-    v-model:visible="store.visible"
-    :modal="true"
-    :draggable="false"
-    :header="
-      store.mode === 'edit' ? __('Edit {0}', [store.label]) : __('Create {0}', [store.label])
-    "
-    class="quick-entry"
-    @after-hide="emit('close')"
+    :open="store.visible"
+    :title="title"
+    size="3xl"
+    @update:open="onOpenChange"
+    @after-leave="emit('close')"
   >
-    <div class="fields-grid">
-      <div v-for="section in store.sections" :key="section.title" class="section-container">
-        <div
+    <div class="flex flex-col gap-3">
+      <section
+        v-for="section in store.sections"
+        :key="section.title"
+        class="rounded-lg border border-outline-gray-2 p-3"
+      >
+        <button
           v-if="section.title"
-          class="section-header"
-          :style="{ cursor: section.collapsible ? 'pointer' : 'default' }"
+          type="button"
+          class="mb-3 flex w-full items-center justify-between text-left text-sm font-medium text-ink-gray-7"
+          :class="{ 'cursor-default': !section.collapsible }"
+          :aria-expanded="isOpen(section)"
           @click="store.toggleSection(section)"
         >
-          <h5 class="section-title">
-            {{ section.title }}
-          </h5>
-          <i
+          {{ __(section.title) }}
+          <svg
             v-if="section.collapsible"
-            :class="store.sectionState[section.title] ? 'pi pi-angle-up' : 'pi pi-angle-down'"
-          />
-        </div>
+            viewBox="0 0 24 24"
+            class="size-4 transition-transform"
+            :class="{ 'rotate-180': isOpen(section) }"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
 
-        <div v-if="store.sectionState[section.title] !== false" class="section-fields">
-          <div v-for="field in section.fields" :key="field.fieldname" class="field-container">
-            <!-- Data -->
-            <FloatLabel v-if="field.fieldtype === 'Data'" variant="on">
-              <InputText
-                :id="field.fieldname"
-                :model-value="store.fieldValues[field.fieldname]"
-                :invalid="
-                  store.missingFields.includes(field.label) || !!store.fieldErrors[field.fieldname]
-                "
-                fluid
-                size="small"
-                @input="store.updateValue($event, field)"
-              />
-              <label :for="field.fieldname">
-                {{ __(field.label) }}<span v-if="field.reqd" class="required">*</span>
-              </label>
-            </FloatLabel>
-
-            <!-- Select -->
-            <FloatLabel v-else-if="field.fieldtype === 'Select'" variant="on">
-              <Select
-                :id="field.fieldname"
-                v-model="store.fieldValues[field.fieldname]"
-                :options="store.getSelectOptions(field)"
-                option-label="label"
-                option-value="value"
-                :invalid="
-                  store.missingFields.includes(field.label) || !!store.fieldErrors[field.fieldname]
-                "
-                fluid
-                size="small"
-              />
-              <label :for="field.fieldname">
-                {{ __(field.label) }}<span v-if="field.reqd" class="required">*</span>
-              </label>
-            </FloatLabel>
-
-            <!-- Link -->
-            <EntitySelector
-              v-else-if="field.fieldtype === 'Link'"
-              :model-value="store.fieldValues[field.fieldname]"
-              :doctype="field.options"
-              :fieldname="field.fieldname"
+        <div v-if="isOpen(section)" class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+          <template v-for="field in section.fields" :key="field.fieldname">
+            <TextInput
+              v-if="field.fieldtype === 'Data'"
+              :id="field.fieldname"
               :label="__(field.label)"
               :required="!!field.reqd"
-              :show-add-button="false"
-              :show-edit-button="false"
-              :show-go-to-doc="false"
-              :invalid="
-                store.missingFields.includes(field.label) || !!store.fieldErrors[field.fieldname]
-              "
-              @update:model-value="v => store.updateLinkValue(v, field)"
+              :error="fieldError(field)"
+              :model-value="store.fieldValues[field.fieldname]"
+              variant="outline"
+              @update:model-value="value => setValue(field, value)"
             />
 
-            <!-- Check -->
-            <div v-else-if="field.fieldtype === 'Check'" class="check-field">
-              <Checkbox
-                :model-value="store.fieldValues[field.fieldname]"
-                :input-id="field.fieldname"
-                binary
-                @change="store.updateValue($event, field)"
-              />
-              <label :for="field.fieldname">{{ __(field.label) }}</label>
-            </div>
+            <Select
+              v-else-if="field.fieldtype === 'Select'"
+              :id="field.fieldname"
+              :label="__(field.label)"
+              :required="!!field.reqd"
+              :error="fieldError(field)"
+              :model-value="store.fieldValues[field.fieldname] ?? null"
+              :options="store.getSelectOptions(field)"
+              variant="outline"
+              @update:model-value="value => setValue(field, value)"
+            />
 
-            <!-- Phone -->
+            <LinkField
+              v-else-if="field.fieldtype === 'Link'"
+              :id="field.fieldname"
+              :doctype="field.options"
+              :label="__(field.label)"
+              :required="!!field.reqd"
+              :error="fieldError(field)"
+              :model-value="store.fieldValues[field.fieldname] || null"
+              :show-go-to-doc="false"
+              @update:model-value="value => store.updateLinkValue(value, field)"
+            />
+
+            <Checkbox
+              v-else-if="field.fieldtype === 'Check'"
+              :id="field.fieldname"
+              class="self-end"
+              :label="__(field.label)"
+              :model-value="!!store.fieldValues[field.fieldname]"
+              @update:model-value="value => setValue(field, value ? 1 : 0)"
+            />
+
             <PhoneField
               v-else-if="field.fieldtype === 'Phone'"
               :field="{ ...field, value: store.fieldValues[field.fieldname] }"
-              @update-phone="
-                val => {
-                  store.fieldValues[field.fieldname] = val;
-                  delete store.fieldErrors[field.fieldname];
-                }
-              "
+              @update-phone="value => setValue(field, value)"
               @invalid-phone="
-                (invalid, f, _, msg) => {
-                  if (invalid) store.fieldErrors[f.fieldname] = msg;
-                  else delete store.fieldErrors[f.fieldname];
-                }
+                (invalid, phoneField, message) =>
+                  setFieldError(phoneField, invalid ? message : null)
               "
             />
-            <!-- Small Text / Text -->
-            <FloatLabel
+
+            <Textarea
               v-else-if="field.fieldtype === 'Small Text' || field.fieldtype === 'Text'"
-              variant="on"
-            >
-              <Textarea
-                :id="field.fieldname"
-                :model-value="store.fieldValues[field.fieldname]"
-                fluid
-                size="small"
-                rows="2"
-                @input="store.updateValue($event, field)"
-              />
-              <label :for="field.fieldname">
-                {{ __(field.label) }}<span v-if="field.reqd" class="required">*</span>
-              </label>
-            </FloatLabel>
-          </div>
+              :id="field.fieldname"
+              class="sm:col-span-2"
+              :label="__(field.label)"
+              :required="!!field.reqd"
+              :error="fieldError(field)"
+              :model-value="store.fieldValues[field.fieldname]"
+              :rows="2"
+              variant="outline"
+              @update:model-value="value => setValue(field, value)"
+            />
+          </template>
         </div>
-      </div>
+      </section>
     </div>
 
-    <template #footer>
-      <Button severity="secondary" :label="__('Cancel')" @click="store.close()" />
-      <Button
-        :label="store.mode === 'edit' ? __('Save') : __('Create')"
-        :loading="store.disabledButton"
-        @click="onSave"
-      />
+    <template #actions>
+      <div class="flex justify-end gap-2">
+        <Button :label="__('Cancel')" @click="store.close()" />
+        <Button
+          variant="solid"
+          :label="store.mode === 'edit' ? __('Save') : __('Create')"
+          :loading="store.disabledButton"
+          @click="onSave"
+        />
+      </div>
     </template>
   </Dialog>
 </template>
 
 <script setup>
-import { getCurrentInstance } from 'vue';
-import Dialog from 'primevue/dialog';
-import Button from 'primevue/button';
-import FloatLabel from 'primevue/floatlabel';
-import InputText from 'primevue/inputtext';
-import Select from 'primevue/select';
-import Checkbox from 'primevue/checkbox';
-import Textarea from 'primevue/textarea';
-import EntitySelector from './EntitySelector.vue';
+import { computed } from 'vue';
+import Button from 'frappe-ui/src/components/Button/Button.vue';
+import Checkbox from 'frappe-ui/src/components/Checkbox/Checkbox.vue';
+import Dialog from 'frappe-ui/src/components/Dialog/Dialog.vue';
+import Select from 'frappe-ui/src/components/Select/Select.vue';
+import Textarea from 'frappe-ui/src/components/Textarea/Textarea.vue';
+import TextInput from 'frappe-ui/src/components/TextInput/TextInput.vue';
+import LinkField from './LinkField.vue';
 import PhoneField from './PhoneField.vue';
-import { useToast } from 'primevue/usetoast';
 
-const { appContext } = getCurrentInstance();
-const __ = appContext.config.globalProperties.__;
-
-const props = defineProps({ store: { type: Object, required: true } });
-const store = props.store;
-const toast = useToast();
+/**
+ * Create / edit form for a document in a dialog, built from the fields of a quick-entry store:
+ * the store holds the field list, values, sections and validation, and saves through its API.
+ * The dialog renders it on frappe-ui and reports the outcome with the desk's alerts.
+ */
+const props = defineProps({
+  /**
+   * Quick-entry store: visible, mode, label, sections, sectionState, fieldValues, missingFields,
+   * fieldErrors, disabledButton, and the actions toggleSection, updateLinkValue,
+   * getSelectOptions, save and close.
+   */
+  store: { type: Object, required: true },
+});
 
 const emit = defineEmits(['close', 'created', 'edited']);
+
+const store = props.store;
+
+const title = computed(() =>
+  store.mode === 'edit' ? __('Edit {0}', [store.label]) : __('Create {0}', [store.label])
+);
+
+/**
+ * Sections start open; only a collapsible one the user folded is closed.
+ * @param {{ title: string|null }} section
+ */
+const isOpen = section => store.sectionState[section.title || ''] !== false;
+
+/**
+ * The message shown under a field: its own validation error, or "required" while it is missing.
+ * @param {Object} field
+ */
+const fieldError = field =>
+  store.fieldErrors[field.fieldname] ||
+  (store.missingFields.includes(field.label)
+    ? __('{0} is required', [__(field.label)])
+    : undefined);
+
+/**
+ * Stores a field's new value and drops the error it had, as the user is fixing it.
+ * @param {Object} field
+ * @param {*} value
+ */
+const setValue = (field, value) => {
+  store.fieldValues[field.fieldname] = value;
+  delete store.fieldErrors[field.fieldname];
+  store.missingFields = store.missingFields.filter(label => label !== field.label);
+};
+
+/**
+ * @param {Object} field
+ * @param {string|null} message
+ */
+const setFieldError = (field, message) => {
+  if (message) store.fieldErrors[field.fieldname] = message;
+  else delete store.fieldErrors[field.fieldname];
+};
+
+/** @param {boolean} open */
+const onOpenChange = open => {
+  if (!open) store.close();
+};
+
+/**
+ * Shows a desk alert, the toast the host page already has. Outside the desk it logs instead.
+ * @param {string} message
+ * @param {'green'|'orange'|'red'|'blue'} indicator
+ */
+const notify = (message, indicator) => {
+  if (window.frappe?.show_alert) window.frappe.show_alert({ message, indicator }, 5);
+  else console.info(message);
+};
 
 const onSave = async () => {
   const result = await store.save();
 
   if (!result.success) {
     if (result.missingFields?.length) {
-      toast.add({
-        severity: 'warn',
-        summary: __('Required fields'),
-        detail: __('Please fill: {0}', [result.missingFields.join(', ')]),
-        life: 4000,
-      });
+      notify(
+        __('Please fill: {0}', [result.missingFields.map(label => __(label)).join(', ')]),
+        'orange'
+      );
     } else if (result.fieldErrors && Object.keys(result.fieldErrors).length) {
-      toast.add({
-        severity: 'warn',
-        summary: __('Validation error'),
-        detail: Object.values(result.fieldErrors).join(' · '),
-        life: 4000,
-      });
+      notify(Object.values(result.fieldErrors).join(' · '), 'orange');
     } else {
-      toast.add({
-        severity: 'error',
-        summary: __('Error'),
-        detail:
-          store.mode === 'edit'
-            ? __('Could not save {0}', [store.label])
-            : __('Could not create {0}', [store.label]),
-        life: 4000,
-      });
+      notify(
+        store.mode === 'edit'
+          ? __('Could not save {0}', [store.label])
+          : __('Could not create {0}', [store.label]),
+        'red'
+      );
     }
     return;
   }
 
   if (result.noChanges) {
-    toast.add({
-      severity: 'info',
-      summary: __('No changes'),
-      detail: __('No fields were modified'),
-      life: 3000,
-    });
-    store.close();
-    return;
-  }
-
-  if (store.mode === 'edit') {
-    toast.add({
-      severity: 'success',
-      summary: __('Success'),
-      detail: __('{0} {1} saved', [store.label, result.doc.name]),
-      life: 3000,
-    });
+    notify(__('No fields were modified'), 'blue');
+  } else if (store.mode === 'edit') {
+    notify(__('{0} {1} saved', [store.label, result.doc.name]), 'green');
     emit('edited', result.doc);
   } else {
-    toast.add({
-      severity: 'success',
-      summary: __('Success'),
-      detail: __('{0} {1} created', [store.label, result.doc.name]),
-      life: 3000,
-    });
+    notify(__('{0} {1} created', [store.label, result.doc.name]), 'green');
     emit('created', result.doc);
   }
 
   store.close();
 };
 </script>
-
-<style scoped>
-.quick-entry {
-  width: 60vw;
-}
-
-.fields-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.section-container {
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 8px;
-  padding: 0.5rem;
-}
-
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
-}
-
-.section-title {
-  margin: 0;
-  color: var(--p-primary-color);
-  font-size: 0.85rem;
-  font-weight: 400;
-}
-
-.section-fields {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem 1rem;
-}
-
-.field-container {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.required {
-  color: var(--p-red-500);
-  margin-left: 0.25rem;
-}
-
-.check-field {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.field-error {
-  color: var(--p-red-500);
-  font-size: 0.75rem;
-  margin-top: 0.15rem;
-}
-</style>

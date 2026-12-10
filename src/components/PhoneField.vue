@@ -1,231 +1,211 @@
 <template>
-  <div class="phone-inputs">
-    <Select
-      v-model="selectedCountry"
-      :options="countries"
-      filter
-      option-label="name"
-      size="small"
-      :disabled="props.disabled"
-      :invalid="invalidPhone"
-    >
-      <template #dropdownicon>
-        <div />
-      </template>
-
-      <template #value="slotProps">
-        <div v-if="slotProps.value" class="flex items-center">
-          <div>
-            <svg class="icon icon-sm flag-icon">
-              <use :href="`#icon-${slotProps.value.code}`" />
-            </svg>
-          </div>
-          <div>{{ slotProps.value.isd }}</div>
-        </div>
-      </template>
-
-      <template #option="slotProps">
-        <div class="flex items-center gap-2">
-          <div class="flex items-center w-24">
-            <div>
-              <svg class="icon icon-sm flag-icon">
-                <use :href="`#icon-${slotProps.option.code}`" />
-              </svg>
-            </div>
-            <div class="isd-code">
-              {{ slotProps.option.isd }}
-            </div>
-          </div>
-          <span class="country-name">{{ __(slotProps.option.country) }}</span>
-        </div>
-      </template>
-    </Select>
-
-    <FloatLabel variant="on">
-      <InputText
-        :value="phoneNumber"
-        :disabled="!selectedCountry || props.disabled"
-        size="small"
-        fluid
-        :invalid="invalidPhone"
+  <div class="space-y-1.5">
+    <InputLabel
+      :id="`${inputId}-label`"
+      :for-id="inputId"
+      :label="__(field.label)"
+      :required="!!field.reqd"
+    />
+    <div class="flex items-center gap-1.5">
+      <Combobox
+        v-model:query="countrySearch"
+        v-model:open="countryPickerOpen"
+        class="w-28 shrink-0"
+        trigger="button"
+        :model-value="selectedCountry?.code || null"
+        :options="countryOptions"
+        :filterable="false"
+        :disabled="disabled"
+        variant="outline"
+        size="sm"
+        :empty-text="__('No results found')"
+        @update:model-value="onCountryChange"
+      >
+        <template #item-prefix="{ item }">
+          <svg class="icon icon-sm" aria-hidden="true">
+            <use :href="`#icon-${item.value}`" />
+          </svg>
+        </template>
+      </Combobox>
+      <TextInput
+        :id="inputId"
+        class="min-w-0 flex-1"
         :model-value="phoneNumber"
-        @input="phoneNumberFormatter($event, props.field)"
-        @blur="handleBlur(props.field)"
+        :disabled="!selectedCountry || disabled"
+        :aria-invalid="!!errorMessage"
+        variant="outline"
+        size="sm"
+        inputmode="tel"
+        @update:model-value="onNumberInput"
+        @blur="handleBlur"
       />
-      <label :for="props.field.fieldname">{{ __(props.field.label) }}</label>
-    </FloatLabel>
+    </div>
+    <InputError :id="`${inputId}-error`" :lines="errorMessage ? [errorMessage] : []" />
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref, watch } from 'vue';
-import Select from 'primevue/select';
-import InputText from 'primevue/inputtext';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { debounce } from 'lodash-es';
-import { FloatLabel } from 'primevue';
+import Combobox from 'frappe-ui/src/components/Combobox/Combobox.vue';
+import TextInput from 'frappe-ui/src/components/TextInput/TextInput.vue';
+import InputLabel from 'frappe-ui/src/components/InputLabeling/InputLabel.vue';
+import InputError from 'frappe-ui/src/components/InputLabeling/InputError.vue';
+import { call } from '../libs/frappe-client';
 
+/**
+ * Phone field: a country picker for the dialling code next to the number. The value travels as
+ * the "<isd>-<number>" string Frappe stores (e.g. "+54-91122334455"), emitted through
+ * `update-phone`, and the number is checked for that country once the user stops typing.
+ */
 const props = defineProps({
-  disabled: Boolean,
-  /**
-   * Field descriptor: { fieldname, label, value } where value is the
-   * stored "<isd>-<number>" string (e.g. "+54-91122334455").
-   */
-  field: Object,
-  cancelEdit: Boolean,
-  editing: Boolean,
+  disabled: { type: Boolean, default: false },
+  /** Field descriptor: { fieldname, label, reqd, value } with value as "<isd>-<number>". */
+  field: { type: Object, required: true },
+  /** Turning it on restores the number the field had when it received its value. */
+  cancelEdit: { type: Boolean, default: false },
+  /** Turning it off clears the invalid mark. */
+  editing: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['update-phone', 'invalid-phone']);
 
+const inputId = `phone-${props.field.fieldname}`;
 const countries = ref([]);
-const selectedCountry = ref();
-const phoneNumber = ref();
-const phoneNumberFormat = ref();
-const originalData = ref(null);
-const invalidPhone = ref(false);
+const countrySearch = ref('');
+const countryPickerOpen = ref(false);
+const selectedCountry = ref(null);
+const phoneNumber = ref('');
+const originalValue = ref(null);
+const errorMessage = ref('');
 
-onMounted(() => {
-  getCountries();
+/** Countries matching what was typed in the picker, by name or dialling code. */
+const countryOptions = computed(() => {
+  const query = countrySearch.value.trim().toLowerCase();
+  return countries.value
+    .filter(
+      country =>
+        !query || country.country.toLowerCase().includes(query) || country.isd.includes(query)
+    )
+    .map(country => ({ value: country.code, label: country.isd, description: country.country }));
 });
 
-watch(
-  () => props.editing,
-  newVal => {
-    if (newVal === false) invalidPhone.value = false;
+/** The country of the system defaults, for a field that arrives empty. */
+const defaultCountry = () => {
+  const code = window.frappe?.boot?.docs?.find(doc => doc.code)?.code;
+  return countries.value.find(country => country.code === code) || null;
+};
+
+/**
+ * Splits a stored "<isd>-<number>" value into the picker and the number input.
+ * @param {string|null} value
+ */
+const applyValue = value => {
+  if (!value) {
+    selectedCountry.value = defaultCountry();
+    phoneNumber.value = '';
+    return;
   }
-);
+  const [isd, number] = value.split('-');
+  selectedCountry.value = countries.value.find(country => country.isd === isd) || null;
+  phoneNumber.value = (number || '').replace(/ /g, '');
+};
+
+/** The value to store for the current country and number, or null without a number. */
+const storedValue = () =>
+  selectedCountry.value && phoneNumber.value
+    ? `${selectedCountry.value.isd}-${phoneNumber.value}`
+    : null;
+
+const loadCountries = async () => {
+  try {
+    const data = await call('frappe.geo.country_info.get_country_timezone_info');
+    countries.value = Object.entries(data?.country_info || {})
+      .map(([name, country]) => ({ country: __(name), code: country.code, isd: country.isd }))
+      .filter(country => country.isd && country.isd !== '+0');
+  } catch (error) {
+    console.error(error);
+  }
+  applyValue(props.field.value);
+};
+
+onMounted(loadCountries);
 
 watch(
   () => props.field.value,
-  newValue => {
-    originalData.value = newValue;
-    if (newValue) {
-      selectedCountry.value = countries.value.find(c => c.isd === newValue.split('-')[0]);
-      phoneNumber.value = newValue.split('-')[1]?.split(' ').join('');
-    } else {
-      const defaultCountry = frappe.boot.docs.find(o => o.code);
-      selectedCountry.value = countries.value.find(c => c.code === defaultCountry?.code);
-      phoneNumber.value = null;
-    }
+  value => {
+    originalValue.value = value;
+    if (value !== storedValue()) applyValue(value);
   },
   { immediate: true }
 );
 
+/** Every opening lists all countries: the picker would otherwise start filtered by the chosen one. */
+watch(countryPickerOpen, open => {
+  if (open) countrySearch.value = '';
+});
+
 watch(
-  () => props.cancelEdit,
-  newVal => {
-    if (newVal) {
-      phoneNumber.value = originalData.value
-        ? originalData.value.split('-')[1]?.replace(/ /g, '')
-        : null;
-    }
+  () => props.editing,
+  editing => {
+    if (!editing) errorMessage.value = '';
   }
 );
 
-const getCountries = async () => {
-  await frappe
-    .xcall('frappe.geo.country_info.get_country_timezone_info')
-    .then(data => {
-      countries.value = Object.entries(data?.country_info)
-        .map(([key, country]) => ({
-          name: [__(key), country.isd],
-          country: __(key),
-          code: country.code,
-          isd: country.isd,
-        }))
-        .filter(c => c.isd && c.isd !== '+0');
-    })
-    .catch(console.error);
-
-  if (props.field.value) {
-    selectedCountry.value = countries.value.find(c => c.isd === props.field.value.split('-')[0]);
-  } else {
-    const defaultCountry = frappe.boot.docs.find(o => o.code);
-    selectedCountry.value = countries.value.find(c => c.code === defaultCountry?.code);
+watch(
+  () => props.cancelEdit,
+  cancel => {
+    if (cancel) applyValue(originalValue.value);
   }
-};
+);
 
-const phoneNumberFormatter = (event, field) => {
-  if (selectedCountry.value && event.target.value) {
-    const phone = event.target.value.replace(/\D/g, '').slice(0, 15);
-    phoneNumber.value = phone;
-    phoneNumberFormat.value = `${selectedCountry.value.isd}-${phone}`;
-  } else if (!event.target.value) {
-    phoneNumber.value = null;
-    phoneNumberFormat.value = null;
-  }
-  debouncedValidation(field);
-  emit('update-phone', phoneNumberFormat.value, field);
-};
-
-const validatePhoneNumber = field => {
-  if (phoneNumber.value && phoneNumberFormat.value && selectedCountry.value) {
-    const parsed = parsePhoneNumberFromString(
-      String(phoneNumberFormat.value),
-      selectedCountry.value.code
+/**
+ * Marks the number invalid when it does not parse for the selected country, and tells the parent
+ * either way so it can block saving.
+ */
+const validatePhoneNumber = () => {
+  const value = storedValue();
+  const parsed = value && parsePhoneNumberFromString(value, selectedCountry.value.code);
+  if (value && !parsed?.isValid()) {
+    errorMessage.value = __('Invalid {0}', [__(props.field.label)]);
+    emit(
+      'invalid-phone',
+      true,
+      props.field,
+      errorMessage.value,
+      __("Please verify the data for '{0}', and try again.", [__(props.field.label)])
     );
-    if (!parsed?.isValid()) {
-      invalidPhone.value = true;
-      emit(
-        'invalid-phone',
-        true,
-        field,
-        __('Invalid {0}', [field.label]),
-        __("Please verify the data for '{0}', and try again.", [field.label])
-      );
-    } else {
-      invalidPhone.value = false;
-      emit('invalid-phone', false, field);
-    }
-  } else {
-    invalidPhone.value = false;
-    emit('invalid-phone', false, field);
+    return;
   }
+  errorMessage.value = '';
+  emit('invalid-phone', false, props.field);
 };
 
 const debouncedValidation = debounce(validatePhoneNumber, 1000);
 
-const handleBlur = field => {
+onBeforeUnmount(() => debouncedValidation.cancel());
+
+/**
+ * Keeps digits only, up to the 15 an international number can have.
+ * @param {string} text
+ */
+const onNumberInput = text => {
+  phoneNumber.value = (text || '').replace(/\D/g, '').slice(0, 15);
+  emit('update-phone', storedValue(), props.field);
+  debouncedValidation();
+};
+
+/** @param {string|null} code */
+const onCountryChange = code => {
+  selectedCountry.value = countries.value.find(country => country.code === code) || null;
+  countrySearch.value = '';
+  emit('update-phone', storedValue(), props.field);
+  if (phoneNumber.value) validatePhoneNumber();
+};
+
+const handleBlur = () => {
   debouncedValidation.cancel();
-  validatePhoneNumber(field);
+  validatePhoneNumber();
 };
 </script>
-
-<style scoped>
-:deep(.p-select-dropdown) {
-  display: none;
-}
-
-:deep(.p-select) {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-:deep(.p-inputtext) {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-
-.flag-icon {
-  width: 34px;
-  padding-right: 8px;
-}
-
-.phone-inputs {
-  display: flex;
-  align-items: center;
-}
-
-.isd-code {
-  width: 60px;
-  text-align: left;
-}
-
-.country-name {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-</style>
