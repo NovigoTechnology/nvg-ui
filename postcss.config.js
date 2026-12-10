@@ -1,7 +1,10 @@
 import tailwindcss from 'tailwindcss';
 
-/** Where the frappe-ui styles apply: the app roots marked `.nvg-ui` and the popovers reka opens in <body>. */
-const SCOPE = ':where(.nvg-ui, [data-reka-popper-content-wrapper])';
+/**
+ * Where the frappe-ui styles apply: the app roots marked `.nvg-ui`, the popovers reka opens in <body>
+ * and PrimeVue's dialogs, which also mount in <body>, until they move to frappe-ui's Dialog.
+ */
+const SCOPE = ':where(.nvg-ui, [data-reka-popper-content-wrapper], .p-dialog)';
 
 /** The stylesheet Tailwind generates; every other CSS file is left as it is. */
 const isFrappeUiCss = root => /[\\/]styles[\\/]frappe-ui\.css$/.test(root.source?.input.file ?? '');

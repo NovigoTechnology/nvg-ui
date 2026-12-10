@@ -110,9 +110,13 @@ export interface PhoneFieldProps {
 
 export interface NumericFieldProps {
   modelValue?: number | null
+  /** Decimal places to round to and show; the site's default when not set. */
+  precision?: number | null
+  /** Text shown inside the field before the number, such as a currency symbol. */
+  prefix?: string
   label?: string
   id?: string
-  numberFormat?: string
+  [key: string]: any
 }
 
 export interface DateFieldProps {
