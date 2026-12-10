@@ -12,7 +12,9 @@ export function setDialogAppContext(context) {
 /**
  * Opens `component` in a frappe-ui Dialog, with the same contract as PrimeVue's DialogService so
  * callers and dialog components need no changes:
- * - `options.props`: header, dismissableMask, position, class (nagus-dialog--sm|md|lg sets the size);
+ * - `options.props`: header, description (for screen readers), dismissableMask, closeOnEscape,
+ *   position, size (a frappe-ui size) or class
+ *   (nagus-dialog--sm|md|lg sets the size);
  * - `options.data`: read and written by the component through `inject('dialogRef').value.data`;
  * - `options.onClose({ data })`: called with what the component passed to `dialogRef.value.close`.
  *

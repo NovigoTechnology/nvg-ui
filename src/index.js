@@ -12,6 +12,7 @@ import Paginator from 'primevue/paginator';
 import Menu from 'primevue/menu';
 import Checkbox from 'primevue/checkbox';
 import { setDialogAppContext, useDialog } from './libs/dialog';
+import { useConfirm } from './libs/confirm';
 import Tag from 'primevue/tag';
 import Button from 'primevue/button';
 import ButtonGroup from 'primevue/buttongroup';
@@ -39,7 +40,7 @@ import LinkField from './components/LinkField.vue';
 import DataGrid from './components/DataGrid.vue';
 
 import { useToast } from 'primevue/usetoast';
-import { useConfirm, usePrimeVue } from 'primevue';
+import { usePrimeVue } from 'primevue';
 
 import translatableLocale from './utils/primeLocale';
 
