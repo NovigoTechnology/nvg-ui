@@ -36,6 +36,7 @@ import { MultiSelect } from 'primevue';
 import GridTable from './components/GridTable.vue';
 import NumericField from './components/NumericField.vue';
 import DateField from './components/DateField.vue';
+import LinkField from './components/LinkField.vue';
 
 import { useToast } from 'primevue/usetoast';
 import { useConfirm, usePrimeVue } from 'primevue';
@@ -171,6 +172,7 @@ export {
   PhoneField,
   NumericField,
   DateField,
+  LinkField,
 };
 
 export * from './frappe-ui.js';
