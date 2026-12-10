@@ -306,7 +306,7 @@
       </Button>
     </div>
 
-    <Dialog v-model:open="addMultipleOpen" size="lg" bare>
+    <Dialog v-if="showAddMultiple" v-model:open="addMultipleOpen" size="lg" bare>
       <DialogHeader :title="__('Add Multiple')" @close="addMultipleOpen = false" />
       <div class="nvg-dialog-body">
         <div v-if="pendingItem" class="flex flex-col gap-3">
