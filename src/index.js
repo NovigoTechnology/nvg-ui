@@ -1,7 +1,6 @@
 import './styles/frappe-ui.css';
 
 import ConfirmationService from 'primevue/confirmationservice';
-import DialogService from 'primevue/dialogservice';
 import { ToastService } from 'primevue';
 
 import PrimeVue from 'primevue/config';
@@ -12,7 +11,7 @@ import Column from 'primevue/column';
 import Paginator from 'primevue/paginator';
 import Menu from 'primevue/menu';
 import Checkbox from 'primevue/checkbox';
-import DynamicDialog from 'primevue/dynamicdialog';
+import { setDialogAppContext, useDialog } from './libs/dialog';
 import Tag from 'primevue/tag';
 import Button from 'primevue/button';
 import ButtonGroup from 'primevue/buttongroup';
@@ -77,7 +76,6 @@ const components = {
   Paginator,
   Menu,
   Checkbox,
-  DynamicDialog,
   Button,
   ButtonGroup,
   Tag,
@@ -126,10 +124,10 @@ export default {
       locale,
     });
     app.use(ConfirmationService);
-    app.use(DialogService);
     app.use(ToastService);
     app.provide(portalTargetKey, getPortalTarget());
     scopeMountTarget(app);
+    setDialogAppContext(app._context);
 
     Object.entries(components).forEach(([name, cmp]) => app.component(name, cmp));
   },
@@ -137,6 +135,7 @@ export default {
 
 export {
   useFormatting,
+  useDialog,
   GridTable,
   AutoComplete,
   DataTable,
@@ -144,7 +143,6 @@ export {
   Paginator,
   Menu,
   Checkbox,
-  DynamicDialog,
   ButtonGroup,
   Tag,
   Stepper,
