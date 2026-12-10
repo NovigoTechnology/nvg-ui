@@ -71,7 +71,7 @@
               :error="fieldError(field)"
               :model-value="store.fieldValues[field.fieldname] || null"
               :show-go-to-doc="false"
-              @update:model-value="value => store.updateLinkValue(value, field)"
+              @update:model-value="value => setValue(field, value || null)"
             />
 
             <Checkbox
@@ -143,7 +143,7 @@ import PhoneField from './PhoneField.vue';
 const props = defineProps({
   /**
    * Quick-entry store: visible, mode, label, sections, sectionState, fieldValues, missingFields,
-   * fieldErrors, disabledButton, and the actions toggleSection, updateLinkValue,
+   * fieldErrors, disabledButton, and the actions toggleSection,
    * getSelectOptions, save and close.
    */
   store: { type: Object, required: true },
