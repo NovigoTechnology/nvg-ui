@@ -400,8 +400,7 @@ const NUMERIC_TYPES = ['Int', 'Float', 'Currency', 'Percent'];
  * cell as text, formatted like the desk. Editable renders a field per column type: Link (LinkField),
  * Int / Float / Currency / Percent (NumericField), Date (DateField), Textarea, Popover (sub-fields
  * edited in a popover, its first one previewed in the cell) and Data (TextInput). Rows can be added,
- * removed, checked and clicked. Takes GridTable's columns and emits its events, so a caller can move
- * over without changing its configuration.
+ * removed, checked and clicked.
  */
 const props = defineProps({
   /** Rows. They are edited in place; every change is also emitted through `update:data`. */
@@ -589,7 +588,7 @@ const emitRowChange = row => {
 
 /**
  * Reports the document picked in a Link cell with its row, so the caller can fill the rest of the
- * row (prices, taxes...). `itemData` is the picked value, as GridTable sends it.
+ * row (prices, taxes...). `itemData` is the picked value.
  * @param {Object} row
  * @param {number} index
  * @param {Object} column

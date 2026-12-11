@@ -31,7 +31,7 @@ build or Husky.
 ## Usage
 
 ```javascript
-import { AutoComplete, GridTable } from 'nvg-ui';
+import { DataGrid, LinkField } from 'nvg-ui';
 ```
 
 ## Development
