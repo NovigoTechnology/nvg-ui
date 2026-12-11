@@ -10,8 +10,7 @@ export function setDialogAppContext(context) {
 }
 
 /**
- * Opens `component` in a frappe-ui Dialog, with the same contract as PrimeVue's DialogService so
- * callers and dialog components need no changes:
+ * Opens `component` in a frappe-ui Dialog:
  * - `options.props`: header, description (for screen readers), dismissableMask, closeOnEscape,
  *   position, size (a frappe-ui size) or class
  *   (nagus-dialog--sm|md|lg sets the size);
@@ -59,7 +58,7 @@ function openDialog(appContext, component, options = {}) {
 }
 
 /**
- * Drop-in replacement for PrimeVue's `useDialog`: `open(component, { props, data, onClose })`.
+ * Opens components in dialogs: `open(component, { props, data, onClose })`.
  * Call it during setup so dialogs inherit the calling app; outside a component it falls back to
  * the last app that installed nvg-ui.
  */

@@ -27,13 +27,13 @@ import Dialog from 'frappe-ui/src/components/Dialog/Dialog.vue';
 
 /**
  * The frappe-ui Dialog that `useDialog().open()` renders: it shows the opened component and hands
- * it `dialogRef` (data, options, close) the way PrimeVue's DynamicDialog did. Closing, from the
+ * it `dialogRef` (data, options, close). Closing, from the
  * component or by the user, goes through `dialogRef.value.close()`, which reports it to the opener.
  * The header is drawn here, like Desk modals: title, bottom border and a small × button.
  */
 const props = defineProps({
   component: { type: [Object, Function], required: true },
-  /** Ref holding { data, options, close } for the component, as PrimeVue's dialogRef. */
+  /** Ref holding { data, options, close } for the component. */
   dialogRef: { type: Object, required: true },
   /** Ref with whether the dialog is shown; `close()` turns it off. */
   visible: { type: Object, required: true },
@@ -54,8 +54,8 @@ const contentEl = ref(null);
 let dismissedBy = null;
 
 /**
- * frappe-ui's `dismissible` blocks Escape and outside clicks together, while PrimeVue's
- * `dismissableMask: false` only blocks the backdrop click; tracking the cause keeps that behavior.
+ * frappe-ui's `dismissible` blocks Escape and outside clicks together, while
+ * `dismissableMask: false` should only block the backdrop click; tracking the cause keeps them apart.
  * @param {PointerEvent} event
  */
 function trackPointer(event) {

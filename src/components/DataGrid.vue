@@ -400,8 +400,7 @@ const NUMERIC_TYPES = ['Int', 'Float', 'Currency', 'Percent'];
  * cell as text, formatted like the desk. Editable renders a field per column type: Link (LinkField),
  * Int / Float / Currency / Percent (NumericField), Date (DateField), Textarea, Popover (sub-fields
  * edited in a popover, its first one previewed in the cell) and Data (TextInput). Rows can be added,
- * removed, checked and clicked. Takes GridTable's columns and emits its events, so a caller can move
- * over without changing its configuration.
+ * removed, checked and clicked.
  */
 const props = defineProps({
   /** Rows. They are edited in place; every change is also emitted through `update:data`. */
@@ -409,7 +408,7 @@ const props = defineProps({
   /**
    * Column definitions: { field, label, type, options (Link doctype), cols (twelfths of the width),
    * readOnly, class, clearRow (a Link that empties the whole row when cleared), componentProps
-   * (number props such as maxFractionDigits and prefix), fields (sub-columns of a Popover) }.
+   * (number props such as precision and prefix), fields (sub-columns of a Popover) }.
    */
   columns: { type: Array, required: true },
   label: { type: String, default: '' },
@@ -536,8 +535,7 @@ const displayValue = (column, row) => {
   if (!column) return '';
   const value = row[column.field];
   if (isNumeric(column)) {
-    const { prefix = '', suffix = '', maxFractionDigits, precision } = numericProps(column);
-    const decimals = precision ?? maxFractionDigits;
+    const { prefix = '', suffix = '', precision: decimals } = numericProps(column);
     const number = toNumber(value);
     const text = window.format_number
       ? window.format_number(number, null, decimals)
@@ -589,7 +587,7 @@ const emitRowChange = row => {
 
 /**
  * Reports the document picked in a Link cell with its row, so the caller can fill the rest of the
- * row (prices, taxes...). `itemData` is the picked value, as GridTable sends it.
+ * row (prices, taxes...). `itemData` is the picked value.
  * @param {Object} row
  * @param {number} index
  * @param {Object} column
