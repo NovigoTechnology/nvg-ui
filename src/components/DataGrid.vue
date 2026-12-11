@@ -408,7 +408,7 @@ const props = defineProps({
   /**
    * Column definitions: { field, label, type, options (Link doctype), cols (twelfths of the width),
    * readOnly, class, clearRow (a Link that empties the whole row when cleared), componentProps
-   * (number props such as maxFractionDigits and prefix), fields (sub-columns of a Popover) }.
+   * (number props such as precision and prefix), fields (sub-columns of a Popover) }.
    */
   columns: { type: Array, required: true },
   label: { type: String, default: '' },
@@ -535,8 +535,7 @@ const displayValue = (column, row) => {
   if (!column) return '';
   const value = row[column.field];
   if (isNumeric(column)) {
-    const { prefix = '', suffix = '', maxFractionDigits, precision } = numericProps(column);
-    const decimals = precision ?? maxFractionDigits;
+    const { prefix = '', suffix = '', precision: decimals } = numericProps(column);
     const number = toNumber(value);
     const text = window.format_number
       ? window.format_number(number, null, decimals)

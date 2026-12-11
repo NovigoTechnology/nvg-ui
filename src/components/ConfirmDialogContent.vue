@@ -17,7 +17,7 @@ import Button from 'frappe-ui/src/components/Button/Button.vue';
 
 /**
  * What `useConfirm().require()` shows inside the dialog: the message and the No / Yes buttons. Yes
- * gets the focus, so Enter accepts as in PrimeVue's ConfirmDialog. The answer goes back through
+ * gets the focus, so Enter accepts. The answer goes back through
  * `dialogRef.value.close('accept' | 'reject')`.
  */
 const dialogRef = inject('dialogRef');

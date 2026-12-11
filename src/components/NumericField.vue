@@ -38,15 +38,6 @@ const props = defineProps({
   min: { type: Number, default: null },
   /** Highest value accepted; a larger one is lowered to it on commit. */
   max: { type: Number, default: null },
-  /**
-   * Decimal places in the PrimeVue spelling, used when `precision` is not set, so callers still
-   * passing PrimeVue's InputNumber props keep their precision.
-   */
-  maxFractionDigits: { type: Number, default: null },
-  /** PrimeVue InputNumber props that have no effect here, declared so they are not left on the DOM. */
-  minFractionDigits: { type: Number, default: null },
-  useGrouping: { type: Boolean, default: true },
-  numberFormat: { type: String, default: '' },
 });
 
 const emit = defineEmits(['update:modelValue']);
@@ -77,8 +68,8 @@ const numberHelpers = () => {
 const { format, parse, separators } = numberHelpers();
 const allowed = `0123456789-${separators.decimal}${separators.group}`;
 
-/** Decimal places to use: `precision`, else the PrimeVue-style `maxFractionDigits`. */
-const decimals = () => props.precision ?? props.maxFractionDigits;
+/** Decimal places to use. */
+const decimals = () => props.precision;
 
 /** @param {number|null} value */
 const display = value => (value == null ? '' : format(value, decimals()));
