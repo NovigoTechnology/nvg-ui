@@ -1,49 +1,12 @@
 import './styles/frappe-ui.css';
 
-import ConfirmationService from 'primevue/confirmationservice';
-import { ToastService } from 'primevue';
-
-import PrimeVue from 'primevue/config';
-import Aura from '@primeuix/themes/aura';
-import AutoComplete from './components/AutoComplete.vue';
-import DataTable from 'primevue/datatable';
-import Column from 'primevue/column';
-import Paginator from 'primevue/paginator';
-import Menu from 'primevue/menu';
-import Checkbox from 'primevue/checkbox';
 import { setDialogAppContext, useDialog } from './libs/dialog';
 import { useConfirm } from './libs/confirm';
 import { mountToastProvider } from './libs/toast';
-import Tag from 'primevue/tag';
-import Button from 'primevue/button';
-import ButtonGroup from 'primevue/buttongroup';
-import Stepper from 'primevue/stepper';
-import StepList from 'primevue/steplist';
-import StepPanels from 'primevue/steppanels';
-import Step from 'primevue/step';
-import StepPanel from 'primevue/steppanel';
-import ConfirmDialog from 'primevue/confirmdialog';
-import Toast from 'primevue/toast';
-import InputText from 'primevue/inputtext';
-import DatePicker from 'primevue/datepicker';
-import InputNumber from 'primevue/inputnumber';
-import Dialog from 'primevue/dialog';
-import FileUpload from 'primevue/fileupload';
-import Image from 'primevue/image';
-import Divider from 'primevue/divider';
-import Select from 'primevue/select';
-import Calendar from 'primevue/calendar';
-import { MultiSelect } from 'primevue';
-import GridTable from './components/GridTable.vue';
 import NumericField from './components/NumericField.vue';
 import DateField from './components/DateField.vue';
 import LinkField from './components/LinkField.vue';
 import DataGrid from './components/DataGrid.vue';
-
-import { useToast } from 'primevue/usetoast';
-import { usePrimeVue } from 'primevue';
-
-import translatableLocale from './utils/primeLocale';
 
 import { groupFields } from './functions/groupFields';
 import { call, frappeCall } from './libs/frappe-client';
@@ -53,7 +16,6 @@ import { portalTargetKey } from './frappe-ui.js';
 import { useFormatting } from './composables/useFormatting';
 
 import QuickEntry from './components/QuickEntry.vue';
-import EntitySelector from './components/EntitySelector.vue';
 import PhoneField from './components/PhoneField.vue';
 
 /**
@@ -71,62 +33,18 @@ if (typeof window !== 'undefined' && typeof window.__ !== 'function') {
 }
 
 const components = {
-  GridTable,
-  AutoComplete,
-  DataTable,
-  Column,
-  Paginator,
-  Menu,
-  Checkbox,
-  Button,
-  ButtonGroup,
-  Tag,
-  Stepper,
-  StepList,
-  StepPanels,
-  Step,
-  StepPanel,
-  ConfirmDialog,
-  Toast,
-  useToast,
   useConfirm,
-  usePrimeVue,
-  InputText,
-  DatePicker,
-  InputNumber,
-  Dialog,
-  FileUpload,
-  Image,
-  Divider,
-  Select,
-  Calendar,
-  MultiSelect,
   groupFields,
   call,
   frappeCall,
-  translatableLocale,
   QuickEntry,
-  EntitySelector,
   PhoneField,
   NumericField,
   DateField,
 };
 
 export default {
-  install: (app, { locale = translatableLocale } = {}) => {
-    app.use(PrimeVue, {
-      theme: {
-        preset: Aura,
-        options: {
-          prefix: 'p',
-          darkModeSelector: '[data-theme="dark"]',
-          cssLayer: false,
-        },
-      },
-      locale,
-    });
-    app.use(ConfirmationService);
-    app.use(ToastService);
+  install: app => {
     app.provide(portalTargetKey, getPortalTarget());
     scopeMountTarget(app);
     setDialogAppContext(app._context);
@@ -139,38 +57,11 @@ export default {
 export {
   useFormatting,
   useDialog,
-  GridTable,
-  AutoComplete,
-  DataTable,
-  Column,
-  Paginator,
-  Menu,
-  Checkbox,
-  ButtonGroup,
-  Tag,
-  Stepper,
-  StepList,
-  StepPanels,
-  Step,
-  StepPanel,
-  ConfirmDialog,
-  Toast,
-  useToast,
   useConfirm,
-  usePrimeVue,
-  InputText,
-  InputNumber,
-  FileUpload,
-  Image,
-  Divider,
-  Calendar,
-  MultiSelect,
   groupFields,
   call,
   frappeCall,
-  translatableLocale,
   QuickEntry,
-  EntitySelector,
   PhoneField,
   NumericField,
   DateField,

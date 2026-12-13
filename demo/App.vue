@@ -1,7 +1,4 @@
 <template>
-  <Toast />
-  <ConfirmDialog />
-
   <div class="demo">
     <header class="demo__header">
       <h1>nvg-ui — demo</h1>
@@ -15,16 +12,6 @@
     </header>
 
     <section class="demo__card">
-      <h2>AutoComplete</h2>
-      <p class="demo__hint">Escribí "a" para ver sugerencias de Customer.</p>
-      <AutoComplete
-        :field="{ fieldname: 'autocomplete_customer', label: 'Customer', options: 'Customer' }"
-        @update-autocomplete-value="v => (autoCompleteValue = v)"
-      />
-      <p class="demo__value">Valor: {{ autoCompleteValue ?? '—' }}</p>
-    </section>
-
-    <section class="demo__card">
       <h2>LinkField</h2>
       <LinkField
         v-model="linkFieldValue"
@@ -33,19 +20,6 @@
         @item-selected="v => (linkFieldValue = v)"
       />
       <p class="demo__value">Valor: {{ linkFieldValue ?? '—' }}</p>
-    </section>
-
-    <section class="demo__card">
-      <h2>EntitySelector</h2>
-      <EntitySelector
-        v-model="entitySelectorValue"
-        doctype="Customer"
-        fieldname="customer"
-        label="Customer"
-        @add="() => notify('Se pediría abrir un QuickEntry de Customer')"
-        @edit="() => notify('Se pediría abrir edición de ' + entitySelectorValue)"
-      />
-      <p class="demo__value">Valor: {{ entitySelectorValue ?? '—' }}</p>
     </section>
 
     <section class="demo__card">
@@ -61,8 +35,8 @@
     </section>
 
     <section class="demo__card">
-      <h2>GridTable</h2>
-      <GridTable
+      <h2>DataGrid</h2>
+      <DataGrid
         v-model:data="gridData"
         :columns="gridColumns"
         label="Renglones"
@@ -87,33 +61,25 @@
 
 <script setup>
 import { reactive, ref } from 'vue';
-import { useToast } from 'primevue/usetoast';
-import Toast from 'primevue/toast';
-import ConfirmDialog from 'primevue/confirmdialog';
-import Button from 'primevue/button';
+import { Button, toast } from '../src/frappe-ui.js';
 
 import { DOCTYPE_DATA } from './mocks/frappe.js';
 
-import AutoComplete from '../src/components/AutoComplete.vue';
 import LinkField from '../src/components/LinkField.vue';
-import EntitySelector from '../src/components/EntitySelector.vue';
 import DateField from '../src/components/DateField.vue';
 import NumericField from '../src/components/NumericField.vue';
 import PhoneField from '../src/components/PhoneField.vue';
-import GridTable from '../src/components/GridTable.vue';
+import DataGrid from '../src/components/DataGrid.vue';
 import QuickEntry from '../src/components/QuickEntry.vue';
 
-const toast = useToast();
-const notify = detail => toast.add({ severity: 'info', summary: 'Demo', detail, life: 3000 });
+const notify = detail => toast.info(detail, { duration: 3000 });
 
 const lastRoute = ref('');
 window.addEventListener('demo:set-route', e => {
   lastRoute.value = e.detail.join(' / ');
 });
 
-const autoCompleteValue = ref(null);
 const linkFieldValue = ref(null);
-const entitySelectorValue = ref(null);
 const dateValue = ref(null);
 const numericValue = ref(null);
 const phoneValue = ref(null);

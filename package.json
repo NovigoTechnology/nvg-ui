@@ -24,16 +24,13 @@
     "yarn": ">=1.22.0"
   },
   "peerDependencies": {
-    "@primeuix/themes": "^2.0.0",
     "frappe-ui": "1.2.0",
-    "primevue": "^4.5.5",
     "reka-ui": "^2.9.9",
     "vue": ">=3.5.32"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.2.2",
-    "@primeuix/themes": "^2.0.3",
     "@semantic-release/github": "12.0.11",
     "@semantic-release/npm": "^13.1.5",
     "@vitejs/plugin-vue": "^6.1.1",
@@ -46,8 +43,6 @@
     "lint-staged": "^17.6.3",
     "prettier": "^3.10.2",
     "reka-ui": "2.12.0",
-    "primeicons": "8.1.0",
-    "primevue": "^4.5.5",
     "semantic-release": "^25.0.9",
     "tailwindcss": "3.4.19",
     "vite": "^8.4.1",

@@ -2,7 +2,7 @@ import ConfirmDialogContent from '../components/ConfirmDialogContent.vue';
 import { useDialog } from './dialog';
 
 /**
- * Drop-in replacement for PrimeVue's `useConfirm`, on frappe-ui through `useDialog`: no
+ * Confirmation dialog on frappe-ui through `useDialog`: no
  * `<ConfirmDialog />` host has to be mounted. `require({ message, header, acceptLabel, rejectLabel,
  * accept, reject, onHide })` opens the question; Yes calls `accept`, No calls `reject`, and closing
  * it any other way (Escape, the ×, a click outside) calls `onHide`.
