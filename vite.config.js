@@ -12,21 +12,9 @@ import { resolve } from 'path';
 function getGlobalName(id) {
   // Core libraries
   if (id === 'vue') return 'Vue';
-  if (id === 'primevue') return 'PrimeVue';
   if (id === 'frappe-ui') return 'FrappeUI';
   if (id === 'lodash-es') return '_';
   if (id === 'mitt') return 'mitt';
-
-  // PrimeVue submodules: primevue/component -> primevue.component
-  if (id.startsWith('primevue/')) {
-    const componentName = id.replace('primevue/', '');
-    return `primevue.${componentName}`;
-  }
-
-  // PrimeUIX themes: @primeuix/themes/aura -> aura
-  if (id.startsWith('@primeuix/themes/')) {
-    return id.replace('@primeuix/themes/', '');
-  }
 
   // Default: use the module ID
   return id;
@@ -53,18 +41,7 @@ export default defineConfig(({ command }) => {
         },
         rollupOptions: {
           // Externalize dependencies to reduce bundle size
-          external: [
-            'vue',
-            'frappe-ui',
-            /^frappe-ui\/.*/,
-            'reka-ui',
-            'primevue',
-            /^primevue\/.*/, // All PrimeVue sub-imports
-            '@primeuix/themes',
-            /^@primeuix\/themes\/.*/,
-            'lodash-es',
-            'mitt',
-          ],
+          external: ['vue', 'frappe-ui', /^frappe-ui\/.*/, 'reka-ui', 'lodash-es', 'mitt'],
           output: {
             exports: 'named',
             // Dynamic globals generation
