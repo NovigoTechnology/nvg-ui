@@ -1,5 +1,5 @@
 <template>
-  <DatePicker :format="dateFormat" :max="allowFutureDates ? undefined : today" variant="outline" />
+  <DatePicker :format="dateFormat" :max="allowFutureDates ? undefined : today" :variant="variant" />
 </template>
 
 <script setup>
@@ -13,6 +13,8 @@ import DatePicker from 'frappe-ui/src/components/DatePicker/DatePicker.vue';
 defineProps({
   /** By default the picker refuses dates after today; set to allow them. */
   allowFutureDates: { type: Boolean, default: false },
+  /** Input variant passed through to the DatePicker. */
+  variant: { type: String, default: 'subtle' },
 });
 
 /** The user's date format (e.g. dd-mm-yyyy) in the uppercase tokens dayjs reads. */

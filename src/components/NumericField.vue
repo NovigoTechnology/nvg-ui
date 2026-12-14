@@ -3,7 +3,7 @@
     class="numeric-field"
     :model-value="text"
     inputmode="decimal"
-    variant="outline"
+    :variant="variant"
     @update:model-value="onType"
     @focus="onFocus"
     @blur="commit"
@@ -38,6 +38,8 @@ const props = defineProps({
   min: { type: Number, default: null },
   /** Highest value accepted; a larger one is lowered to it on commit. */
   max: { type: Number, default: null },
+  /** Input variant passed through to the TextInput. */
+  variant: { type: String, default: 'subtle' },
 });
 
 const emit = defineEmits(['update:modelValue']);

@@ -5,9 +5,8 @@
     <div v-if="showScanbar && !readOnly" class="max-w-sm">
       <TextInput
         v-model="barcode"
-        :placeholder="__('Scan Barcode')"
-        :aria-label="__('Scan Barcode')"
-        variant="outline"
+        :label="__('Scan Barcode')"
+        variant="subtle"
         @keydown.enter.prevent="emitBarcode"
       >
         <template #suffix>
@@ -159,7 +158,7 @@
                           :label="field.label"
                           :model-value="row[field.field]"
                           :disabled="field.readOnly"
-                          variant="outline"
+                          variant="subtle"
                           @update:model-value="value => setValue(row, index, field.field, value)"
                         />
                       </template>
@@ -338,7 +337,7 @@
               v-model="addMultipleSearch"
               :placeholder="__('Search...')"
               :aria-label="__('Search')"
-              variant="outline"
+              variant="subtle"
               @keydown.enter.prevent="searchAddMultipleNow"
             />
           </div>

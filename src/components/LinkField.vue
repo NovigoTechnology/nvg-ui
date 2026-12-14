@@ -151,7 +151,8 @@ const props = defineProps({
   row: { type: Object, default: null },
   /** Fieldname of this field within `row`, handed to the formatter. */
   field: { type: String, default: '' },
-  variant: { type: String, default: 'outline' },
+  /** Input variant of the combobox; 'subtle' matches the Desk fields. */
+  variant: { type: String, default: 'subtle' },
   size: { type: String, default: 'sm' },
 });
 

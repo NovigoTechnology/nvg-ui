@@ -58,8 +58,8 @@ const emit = defineEmits(['close']);
   padding: 0;
   border: none;
   border-radius: var(--border-radius, 8px);
-  background: var(--fg-color, #fff);
-  color: var(--gray-600, #7c7c7c);
+  background: var(--surface-elevation-1, var(--fg-color, #fff));
+  color: var(--ink-gray-5, var(--text-muted));
   font-size: var(--text-lg, 18px);
   line-height: 1;
   box-shadow:
@@ -71,8 +71,8 @@ const emit = defineEmits(['close']);
 
 .nvg-dialog__close:hover,
 .nvg-dialog__close:focus-visible {
-  background: var(--gray-100, #f3f3f3);
-  color: var(--gray-700, #525252);
+  background: var(--surface-gray-2, var(--control-bg));
+  color: var(--ink-gray-7, var(--text-color));
   outline: none;
 }
 </style>

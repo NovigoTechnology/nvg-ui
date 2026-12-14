@@ -44,6 +44,7 @@ export interface PhoneFieldProps {
   disabled?: boolean
   cancelEdit?: boolean
   editing?: boolean
+  variant?: 'subtle' | 'outline' | 'ghost'
 }
 
 export interface NumericFieldProps {
@@ -54,6 +55,7 @@ export interface NumericFieldProps {
   prefix?: string
   label?: string
   id?: string
+  variant?: 'subtle' | 'outline' | 'ghost'
   [key: string]: any
 }
 
@@ -65,6 +67,7 @@ export interface DateFieldProps {
   disabled?: boolean
   required?: boolean
   allowFutureDates?: boolean
+  variant?: 'subtle' | 'outline' | 'ghost'
   [key: string]: any
 }
 
