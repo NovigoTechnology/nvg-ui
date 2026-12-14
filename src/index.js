@@ -10,9 +10,7 @@ import DataGrid from './components/DataGrid.vue';
 
 import { groupFields } from './functions/groupFields';
 import { call, frappeCall } from './libs/frappe-client';
-import { getPortalTarget } from './libs/portal';
 import { scopeMountTarget } from './libs/scope';
-import { portalTargetKey } from './frappe-ui.js';
 import { useFormatting } from './composables/useFormatting';
 
 import QuickEntry from './components/QuickEntry.vue';
@@ -45,7 +43,6 @@ const components = {
 
 export default {
   install: app => {
-    app.provide(portalTargetKey, getPortalTarget());
     scopeMountTarget(app);
     setDialogAppContext(app._context);
     mountToastProvider();
