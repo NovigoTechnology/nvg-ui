@@ -46,7 +46,7 @@
               :required="!!field.reqd"
               :error="fieldError(field)"
               :model-value="store.fieldValues[field.fieldname]"
-              variant="subtle"
+              variant="outline"
               @update:model-value="value => setValue(field, value)"
             />
 
@@ -58,7 +58,7 @@
               :error="fieldError(field)"
               :model-value="store.fieldValues[field.fieldname] ?? null"
               :options="store.getSelectOptions(field)"
-              variant="subtle"
+              variant="outline"
               @update:model-value="value => setValue(field, value)"
             />
 
@@ -102,7 +102,7 @@
               :error="fieldError(field)"
               :model-value="store.fieldValues[field.fieldname]"
               :rows="2"
-              variant="subtle"
+              variant="outline"
               @update:model-value="value => setValue(field, value)"
             />
           </template>

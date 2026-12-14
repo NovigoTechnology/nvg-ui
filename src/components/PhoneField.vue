@@ -68,7 +68,7 @@ const props = defineProps({
   /** Turning it off clears the invalid mark. */
   editing: { type: Boolean, default: false },
   /** Input variant applied to both the country picker and the number input. */
-  variant: { type: String, default: 'subtle' },
+  variant: { type: String, default: 'outline' },
 });
 
 const emit = defineEmits(['update-phone', 'invalid-phone']);

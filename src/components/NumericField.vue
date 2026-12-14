@@ -39,7 +39,7 @@ const props = defineProps({
   /** Highest value accepted; a larger one is lowered to it on commit. */
   max: { type: Number, default: null },
   /** Input variant passed through to the TextInput. */
-  variant: { type: String, default: 'subtle' },
+  variant: { type: String, default: 'outline' },
 });
 
 const emit = defineEmits(['update:modelValue']);
