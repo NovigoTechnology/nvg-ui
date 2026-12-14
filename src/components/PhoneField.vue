@@ -16,7 +16,7 @@
         :options="countryOptions"
         :filterable="false"
         :disabled="disabled"
-        variant="outline"
+        :variant="variant"
         size="sm"
         :empty-text="__('No results found')"
         @update:model-value="onCountryChange"
@@ -33,7 +33,7 @@
         :model-value="phoneNumber"
         :disabled="!selectedCountry || disabled"
         :aria-invalid="!!errorMessage"
-        variant="outline"
+        :variant="variant"
         size="sm"
         inputmode="tel"
         @update:model-value="onNumberInput"
@@ -67,6 +67,8 @@ const props = defineProps({
   cancelEdit: { type: Boolean, default: false },
   /** Turning it off clears the invalid mark. */
   editing: { type: Boolean, default: false },
+  /** Input variant applied to both the country picker and the number input. */
+  variant: { type: String, default: 'subtle' },
 });
 
 const emit = defineEmits(['update-phone', 'invalid-phone']);
