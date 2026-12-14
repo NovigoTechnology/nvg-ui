@@ -6,7 +6,7 @@
       <TextInput
         v-model="barcode"
         :label="__('Scan Barcode')"
-        variant="subtle"
+        variant="outline"
         @keydown.enter.prevent="emitBarcode"
       >
         <template #suffix>
@@ -158,7 +158,7 @@
                           :label="field.label"
                           :model-value="row[field.field]"
                           :disabled="field.readOnly"
-                          variant="subtle"
+                          variant="outline"
                           @update:model-value="value => setValue(row, index, field.field, value)"
                         />
                       </template>
@@ -337,7 +337,7 @@
               v-model="addMultipleSearch"
               :placeholder="__('Search...')"
               :aria-label="__('Search')"
-              variant="subtle"
+              variant="outline"
               @keydown.enter.prevent="searchAddMultipleNow"
             />
           </div>

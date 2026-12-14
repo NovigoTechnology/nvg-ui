@@ -14,7 +14,7 @@ defineProps({
   /** By default the picker refuses dates after today; set to allow them. */
   allowFutureDates: { type: Boolean, default: false },
   /** Input variant passed through to the DatePicker. */
-  variant: { type: String, default: 'subtle' },
+  variant: { type: String, default: 'outline' },
 });
 
 /** The user's date format (e.g. dd-mm-yyyy) in the uppercase tokens dayjs reads. */
