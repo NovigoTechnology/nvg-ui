@@ -6,11 +6,10 @@ import { computed } from 'vue';
  * @property {number} [currencyPrecision]
  * @property {number} [floatPrecision]
  * @property {string} [formatNumber] - Number pattern, e.g. '#,##0.00'
- * @property {string} [dateFormat]
  */
 
 /**
- * Number/currency/date formatting helpers driven by a plain options object.
+ * Number/currency formatting helpers driven by a plain options object.
  * Assumes the global Frappe helper `get_currency_symbol` is available on the
  * page; falls back to the raw currency code otherwise (see `prefix` below).
  * @param {FormattingStore} store
@@ -21,7 +20,6 @@ import { computed } from 'vue';
  *   floatProps: (extra?: Object.<string, any>) => Object.<string, any>,
  *   intProps: (extra?: Object.<string, any>) => Object.<string, any>,
  *   percentProps: (extra?: Object.<string, any>) => Object.<string, any>,
- *   dateProps: (extra?: Object.<string, any>) => Object.<string, any>,
  * }}
  */
 export function useFormatting(store) {
@@ -118,18 +116,6 @@ export function useFormatting(store) {
     ...extra,
   });
 
-  /**
-   * Props for a DatePicker: store.dateFormat (defaulting to 'dd/mm/yy'), manual input.
-   * @param {Object.<string, any>} [extra]
-   * @returns {Object.<string, any>}
-   */
-  const dateProps = (extra = {}) => ({
-    fluid: true,
-    dateFormat: store.dateFormat || 'dd/mm/yy',
-    manualInput: true,
-    ...extra,
-  });
-
   return {
     truncateCurrency,
     formatCurrency,
@@ -137,6 +123,5 @@ export function useFormatting(store) {
     floatProps,
     intProps,
     percentProps,
-    dateProps,
   };
 }
