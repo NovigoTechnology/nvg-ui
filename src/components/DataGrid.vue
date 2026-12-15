@@ -720,14 +720,19 @@ const addMultipleSearchField = ref(null);
 
 const addedSummary = computed(() => (addedCount.value ? __('{0} added', [addedCount.value]) : ''));
 
+/** Number of the last Add Multiple search sent; an answer to an older one is dropped. */
+let lastAddMultipleSearch = 0;
+
 /**
  * Searches the Add Multiple column's doctype with its query and filters, like its Link cells.
+ * Only the latest search fills the list, so a slower answer to an earlier text never replaces it.
  * @param {boolean} [reset] - Starts again from the first page.
  */
 const searchAddMultiple = async (reset = false) => {
   const column = addMultipleLinkColumn.value;
   if (!column) return;
   if (reset) addMultiplePageLength.value = props.pageLength;
+  const request = ++lastAddMultipleSearch;
   const settings = props.filtersFields[column.field] || {};
   const results = await call('frappe.desk.search.search_link', {
     doctype: column.options,
@@ -736,6 +741,7 @@ const searchAddMultiple = async (reset = false) => {
     filters: settings.filters || {},
     ...(settings.query ? { query: settings.query } : {}),
   });
+  if (request !== lastAddMultipleSearch) return;
   addMultipleSearched.value = true;
   addMultipleResults.value = (results || []).map(result => ({
     value: result.value,
