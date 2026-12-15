@@ -85,7 +85,7 @@
         <template v-else>
           <div
             v-for="(row, index) in rows"
-            :key="rowKey(row, index)"
+            :key="rowKey(row)"
             :data-row-index="index"
             class="nvg-table__row grid text-base text-ink-gray-8"
             :class="{
@@ -378,7 +378,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, toRaw, watch } from 'vue';
 import { debounce } from 'lodash-es';
 import Button from 'frappe-ui/src/components/Button/Button.vue';
 import Dialog from 'frappe-ui/src/components/Dialog/Dialog.vue';
@@ -498,12 +498,21 @@ const isEditable = column => !props.readOnly && !column.readOnly;
 /** @param {Object} column */
 const columnKey = column => (column.type === 'Popover' ? `popover-${column.label}` : column.field);
 
+/** Keys handed out by `rowKey`, one per row object, in the order the grid first renders them. */
+const rowKeys = new WeakMap();
+let lastRowKey = 0;
+
 /**
- * Stable identity for a row, so Vue keeps each row's fields when rows are added or removed.
+ * Stable identity for a row, so Vue keeps each row's fields when rows are added or removed. It is
+ * a counter of this grid, not a field of the row: `name` is missing on new rows and `idx` repeats
+ * once a row is removed, and the key never reaches the data sent to the server.
  * @param {Object} row
- * @param {number} index
  */
-const rowKey = (row, index) => row.name ?? row.idx ?? index;
+const rowKey = row => {
+  const raw = toRaw(row);
+  if (!rowKeys.has(raw)) rowKeys.set(raw, ++lastRowKey);
+  return rowKeys.get(raw);
+};
 
 /** @param {*} value */
 const toNumber = value => {
