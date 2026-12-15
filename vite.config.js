@@ -20,6 +20,17 @@ function getGlobalName(id) {
   return id;
 }
 
+/**
+ * Only for the demo's dev server. The components import frappe-ui's sources (`frappe-ui/src/...`),
+ * which its `exports` map does not publish, so Vite cannot resolve them on its own. The build
+ * leaves those imports external for the consuming app to resolve, so it must not get this alias:
+ * the absolute path would no longer match `external` and frappe-ui would end up in the bundle.
+ */
+const frappeUiSourceAlias = {
+  find: /^frappe-ui\/src\//,
+  replacement: `${resolve(__dirname, 'node_modules/frappe-ui/src')}/`,
+};
+
 export default defineConfig(({ command }) => {
   const commonConfig = {
     plugins: [vue(), cssInjectedByJsPlugin()],
@@ -29,7 +40,19 @@ export default defineConfig(({ command }) => {
   };
 
   if (command === 'serve') {
-    return { ...commonConfig, root: resolve(__dirname, 'demo') };
+    return {
+      ...commonConfig,
+      root: resolve(__dirname, 'demo'),
+      resolve: {
+        alias: [
+          frappeUiSourceAlias,
+          ...Object.entries(commonConfig.resolve.alias).map(([find, replacement]) => ({
+            find,
+            replacement,
+          })),
+        ],
+      },
+    };
   } else {
     return {
       ...commonConfig,
