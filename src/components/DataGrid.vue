@@ -781,7 +781,7 @@ const openAddMultiple = () => {
  */
 const focusAddMultipleSearch = async () => {
   await nextTick();
-  requestAnimationFrame(() => addMultipleSearchField.value?.$el?.querySelector?.('input')?.focus());
+  addMultipleSearchField.value?.focus();
 };
 
 /** @param {{ value: string, label: string }} result */
