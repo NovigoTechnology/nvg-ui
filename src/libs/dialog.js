@@ -10,6 +10,17 @@ export function setDialogAppContext(context) {
 }
 
 /**
+ * Closes the dialog when the desk changes route, the way frappe's own dialogs go away: it lives
+ * in <body>, outside the page, so navigating from it (a LinkField's arrow, a link in its content,
+ * the browser's back) would otherwise leave it and its focus trap over the new page. `once`
+ * because frappe's `off` cannot remove a handler; on a dialog already closed, `close` does nothing.
+ * @param {import('vue').Ref} dialogRef
+ */
+function closeOnRouteChange(dialogRef) {
+  window.frappe?.router?.once?.('change', () => dialogRef.value.close());
+}
+
+/**
  * Opens `component` in a frappe-ui Dialog:
  * - `options.props`: header, description (for screen readers), dismissableMask, closeOnEscape,
  *   position, size (a frappe-ui size) or class
@@ -53,6 +64,7 @@ function openDialog(appContext, component, options = {}) {
   });
   vnode.appContext = appContext || fallbackAppContext;
   render(vnode, container);
+  closeOnRouteChange(dialogRef);
 
   return dialogRef.value;
 }
