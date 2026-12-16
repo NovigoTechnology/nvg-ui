@@ -76,8 +76,26 @@ const COUNTRY_INFO = {
 
 const linkTitleCache = {};
 
+/**
+ * Every call the mock answers, in order, and an optional `delay(method, args)` in milliseconds.
+ * The E2E tests read the first and set the second to answer some searches later than others.
+ */
+window.mockServer = window.mockServer || { calls: [], delay: null };
+
+/**
+ * Stands in for a whitelisted method that does not follow the link-query signature, the kind
+ * LinkField reaches through `customCall`: it answers with `name` and `title`.
+ */
+function customSearch({ doctype = 'Customer', txt = '' } = {}) {
+  return searchLink({ doctype, txt }).map(row => ({ name: row.value, title: row.label }));
+}
+
 async function handleMethod(method, args) {
+  window.mockServer.calls.push({ method, args });
+  const delay = window.mockServer.delay?.(method, args);
+  if (delay) await new Promise(resolve => setTimeout(resolve, delay));
   if (method === 'frappe.desk.search.search_link') return searchLink(args);
+  if (method === 'demo.custom_search') return customSearch(args);
   if (method === 'frappe.geo.country_info.get_country_timezone_info') {
     return { country_info: COUNTRY_INFO };
   }
