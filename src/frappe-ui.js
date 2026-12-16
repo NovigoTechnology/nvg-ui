@@ -16,6 +16,16 @@ export { default as Combobox } from 'frappe-ui/src/components/Combobox/Combobox.
 export { default as Dialog } from 'frappe-ui/src/components/Dialog/Dialog.vue';
 export { default as Popover } from 'frappe-ui/src/components/Popover/Popover.vue';
 export { default as Spinner } from 'frappe-ui/src/components/Spinner/Spinner.vue';
+export { default as Checkbox } from 'frappe-ui/src/components/Checkbox/Checkbox.vue';
+export { default as MultiSelect } from 'frappe-ui/src/components/MultiSelect/MultiSelect.vue';
+export { default as Dropdown } from 'frappe-ui/src/components/Dropdown/Dropdown.vue';
+export { default as Breadcrumbs } from 'frappe-ui/src/components/Breadcrumbs/Breadcrumbs.vue';
+export { default as Badge } from 'frappe-ui/src/components/Badge/Badge.vue';
+export { default as Divider } from 'frappe-ui/src/components/Divider/Divider.vue';
+export { default as Tabs } from 'frappe-ui/src/components/Tabs/Tabs.vue';
+export { default as TabList } from 'frappe-ui/src/components/Tabs/TabList.vue';
+export { default as TabTrigger } from 'frappe-ui/src/components/Tabs/TabTrigger.vue';
+export { default as TabPanel } from 'frappe-ui/src/components/Tabs/TabPanel.vue';
 /** Shows a toast: `toast.success | error | warning | info(message, { description, duration })`. */
 export { toast } from 'frappe-ui/src/components/Toast/toast.ts';
 export {
