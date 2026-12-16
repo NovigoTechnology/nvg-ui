@@ -207,6 +207,16 @@ export {
   Dialog,
   Popover,
   Spinner,
+  Checkbox,
+  MultiSelect,
+  Dropdown,
+  Breadcrumbs,
+  Badge,
+  Divider,
+  Tabs,
+  TabList,
+  TabTrigger,
+  TabPanel,
   toast,
 } from 'frappe-ui';
 export { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from 'frappe-ui/list';
