@@ -202,6 +202,8 @@ export {
   TextInput,
   Select,
   DatePicker,
+  DateRangePicker,
+  DateTimePicker,
   Textarea,
   Combobox,
   Dialog,

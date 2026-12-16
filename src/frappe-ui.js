@@ -11,6 +11,8 @@ export { default as Button } from 'frappe-ui/src/components/Button/Button.vue';
 export { default as TextInput } from 'frappe-ui/src/components/TextInput/TextInput.vue';
 export { default as Select } from 'frappe-ui/src/components/Select/Select.vue';
 export { default as DatePicker } from 'frappe-ui/src/components/DatePicker/DatePicker.vue';
+export { default as DateRangePicker } from 'frappe-ui/src/components/DatePicker/DateRangePicker.vue';
+export { default as DateTimePicker } from 'frappe-ui/src/components/DatePicker/DateTimePicker.vue';
 export { default as Textarea } from 'frappe-ui/src/components/Textarea/Textarea.vue';
 export { default as Combobox } from 'frappe-ui/src/components/Combobox/Combobox.vue';
 export { default as Dialog } from 'frappe-ui/src/components/Dialog/Dialog.vue';
