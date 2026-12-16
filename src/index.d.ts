@@ -166,7 +166,6 @@ export interface FormattingStore {
   currencyPrecision?: number
   floatPrecision?: number
   formatNumber?: string
-  dateFormat?: string
 }
 
 export interface FormattingHelpers {
@@ -176,11 +175,10 @@ export interface FormattingHelpers {
   floatProps(extra?: Record<string, any>): Record<string, any>
   intProps(extra?: Record<string, any>): Record<string, any>
   percentProps(extra?: Record<string, any>): Record<string, any>
-  dateProps(extra?: Record<string, any>): Record<string, any>
 }
 
 /**
- * Number/currency/date formatting helpers
+ * Number/currency formatting helpers
  */
 export function useFormatting(store: FormattingStore): FormattingHelpers
 

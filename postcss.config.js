@@ -35,6 +35,25 @@ const importantStateVariants = {
   },
 };
 
+/** The selector frappe-ui's dark theme hangs from, on the document root. */
+const DARK_THEME = /^\[data-theme=["']?dark["']?\]/;
+
+/**
+ * Where a selector goes once scoped. The theme tokens (`:root` and the bare dark theme selector)
+ * stay on the document root, wrapped in `:where()`: with no specificity, a host that defines the
+ * same tokens, as the desk does, keeps its values, and a page without them gets frappe-ui's. A
+ * rule that hangs from the dark theme keeps it as an ancestor of SCOPE. The rest goes inside SCOPE.
+ * @param {string} selector
+ * @returns {string}
+ */
+const scopeSelector = selector => {
+  if (selector === ':root') return ':where(:root)';
+  const dark = selector.match(DARK_THEME)?.[0];
+  if (!dark) return `${SCOPE} ${selector}`;
+  const rest = selector.slice(dark.length).trim();
+  return rest ? `${dark} ${SCOPE} ${rest}` : `:where(${dark})`;
+};
+
 /**
  * Limits the Tailwind utilities to SCOPE. They are generated as global classes (`.flex`,
  * `.text-sm`), so host markup using the same names would take them too. `:where()` adds no
@@ -48,7 +67,7 @@ const scopeUtilities = {
     root.walkRules(rule => {
       if (rule.parent?.type === 'atrule' && /keyframes$/.test(rule.parent.name)) return;
       if (/\.nvg-ui|data-reka-popper-content-wrapper/.test(rule.selector)) return;
-      rule.selectors = rule.selectors.map(selector => `${SCOPE} ${selector}`);
+      rule.selectors = rule.selectors.map(scopeSelector);
     });
   },
 };

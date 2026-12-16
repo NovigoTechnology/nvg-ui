@@ -7,7 +7,6 @@ describe('useFormatting', () => {
     currencyPrecision: 2,
     floatPrecision: 3,
     formatNumber: '#,##0.00',
-    dateFormat: 'dd/mm/yy',
   };
 
   beforeEach(() => {
@@ -81,16 +80,6 @@ describe('useFormatting', () => {
     expect(percentProps()).toEqual({
       precision: store.floatPrecision,
       suffix: '%',
-    });
-  });
-
-  it('builds dateProps defaulting dateFormat when the store has none', () => {
-    const { dateProps } = useFormatting({ ...store, dateFormat: undefined });
-
-    expect(dateProps()).toEqual({
-      fluid: true,
-      dateFormat: 'dd/mm/yy',
-      manualInput: true,
     });
   });
 });
