@@ -357,7 +357,7 @@ fmt.truncateCurrency(10.129); // 10.12
 
 So the apps import every UI piece from one place:
 
-- frappe-ui: `Button`, `TextInput`, `Select`, `MultiSelect`, `DatePicker`, `Textarea`,
+- frappe-ui: `Button`, `TextInput`, `Select`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `DateTimePicker`, `Textarea`,
   `Checkbox`, `Combobox`, `Dialog`, `Popover`, `Dropdown`, `Breadcrumbs`, `Badge`, `Divider`,
   `Spinner`, `toast`, `portalTargetKey`; `Tabs`, `TabList`, `TabTrigger`, `TabPanel`; and `List`,
   `ListCell`, `ListHeader`, `ListHeaderCell`, `ListRow`, `ListRows` (from `frappe-ui/list`).
