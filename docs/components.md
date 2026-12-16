@@ -1,0 +1,366 @@
+# Components and services
+
+Reference of what `nvg-ui` exports in v2. The components are built on
+[frappe-ui](https://github.com/frappe/frappe-ui) and follow the desk's behaviour: numbers and dates
+in the site's formats, translations through `__()`, links searched with `search_link`. Outside the
+desk they fall back to plain defaults (see each component).
+
+- [Setup](#setup)
+- [NumericField](#numericfield)
+- [DateField](#datefield)
+- [LinkField](#linkfield)
+- [PhoneField](#phonefield)
+- [DataGrid](#datagrid)
+- [QuickEntry](#quickentry)
+- [useDialog](#usedialog)
+- [useConfirm](#useconfirm)
+- [toast](#toast)
+- [useFormatting](#useformatting)
+- [Frappe helpers](#frappe-helpers)
+- [Re-exported frappe-ui and reka-ui components](#re-exported-components)
+
+## Setup
+
+```javascript
+import { createApp } from 'vue';
+import NvgUI from 'nvg-ui';
+
+const app = createApp(App);
+app.use(NvgUI);
+app.mount(element);
+```
+
+The plugin:
+
+- marks the element the app mounts in with `.nvg-ui`, the scope nvg-ui's styles apply to, so they
+  never reach the rest of the page;
+- points the app's dialogs, popovers and dropdowns to a shared portal in `<body>`, or to one inside
+  the desk modal the app mounts in;
+- mounts the toast stack once per page;
+- registers `NumericField`, `DateField`, `PhoneField` and `QuickEntry` globally.
+
+The styles ship inside the bundle; no stylesheet has to be imported. frappe-ui's theme tokens are
+defined on the document root with no specificity, so the desk keeps its own and a page without them
+gets frappe-ui's, including dark mode through `[data-theme="dark"]`.
+
+## NumericField
+
+Number input that works like the desk's Float and Currency controls: shown with `format_number`,
+read with `flt` in the site's number format and committed on blur or Enter. Only digits, the minus
+sign and the separators of the site's format can be typed.
+
+```vue
+<NumericField v-model="qty" label="Quantity" :precision="2" :min="0" />
+<NumericField v-model="rate" :prefix="currencySymbol" :precision="currencyPrecision" />
+```
+
+| Prop          | Type                               | Default     |                                                                   |
+| ------------- | ---------------------------------- | ----------- | ----------------------------------------------------------------- |
+| `modelValue`  | `number \| null`                   | `null`      | `null` when emptied.                                              |
+| `precision`   | `number \| null`                   | `null`      | Decimals to round to and show; the site's default when `null`.    |
+| `prefix`      | `string`                           | `''`        | Shown inside the field before the number, e.g. a currency symbol. |
+| `suffix`      | `string`                           | `''`        | Shown after the number, e.g. `%`.                                 |
+| `min` / `max` | `number \| null`                   | `null`      | A value outside is moved to the limit on commit.                  |
+| `variant`     | `'subtle' \| 'outline' \| 'ghost'` | `'outline'` |                                                                   |
+
+Any other attribute (`label`, `disabled`, `required`, `placeholder`…) goes to frappe-ui's
+`TextInput`. Emits `update:modelValue` only on commit, not while typing.
+
+Outside the desk it reads and shows numbers with a dot for decimals.
+
+## DateField
+
+frappe-ui's `DatePicker` in the user's date format (`frappe.datetime.get_user_date_fmt()`), refusing
+dates after today unless allowed. The value is the `YYYY-MM-DD` string Frappe stores.
+
+```vue
+<DateField v-model="postingDate" label="Posting Date" required />
+<DateField v-model="dueDate" label="Due Date" allow-future-dates />
+```
+
+| Prop               | Type                               | Default     |                          |
+| ------------------ | ---------------------------------- | ----------- | ------------------------ |
+| `modelValue`       | `string \| null`                   |             | `YYYY-MM-DD`.            |
+| `allowFutureDates` | `boolean`                          | `false`     | Takes dates after today. |
+| `variant`          | `'subtle' \| 'outline' \| 'ghost'` | `'outline'` |                          |
+
+Everything else (`label`, `required`, `disabled`, `clearable`…) goes to the `DatePicker`. A date can
+be typed in the user's format or picked in the calendar, also with the keyboard (↓ from the input).
+Outside the desk the format is `dd-mm-yyyy`.
+
+## LinkField
+
+Link field on frappe-ui's `Combobox`. It searches `doctype` on the server as the user types (with a
+pause of 200 ms), drops answers that arrive after a newer search, and shows the linked document's
+title for doctypes in `link_title_doctypes`, as the desk does.
+
+```vue
+<LinkField
+  v-model="customer"
+  doctype="Customer"
+  label="Customer"
+  :filters="{ customer_group: group }"
+  show-add-button
+  show-edit-button
+  @add="openCustomerForm('create')"
+  @edit="openCustomerForm('edit')"
+/>
+```
+
+| Prop                               | Type                               | Default     |                                                                                                                                                                       |
+| ---------------------------------- | ---------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modelValue`                       | `string \| null`                   | `null`      | The document name.                                                                                                                                                    |
+| `doctype`                          | `string`                           | required    |                                                                                                                                                                       |
+| `label`, `placeholder`, `id`       | `string`                           |             |                                                                                                                                                                       |
+| `required`, `disabled`             | `boolean`                          | `false`     |                                                                                                                                                                       |
+| `error`                            | `string \| string[] \| Error`      |             | Shown under the field; marks it invalid.                                                                                                                              |
+| `filters`                          | `object`                           | `{}`        | Sent to `search_link`; read again on every opening.                                                                                                                   |
+| `query`                            | `string \| null`                   | `null`      | Whitelisted search method in place of the standard one.                                                                                                               |
+| `customCall`                       | `{ method, args } \| null`         | `null`      | Calls `method` with `args` plus `txt`, `start` and `page_length` instead of `search_link`. The rows may come as `{ value, label, description }` or `{ name, title }`. |
+| `pageLength`                       | `number`                           | `10`        |                                                                                                                                                                       |
+| `showGoToDoc`                      | `boolean`                          | `true`      | Arrow that opens the selected document in the desk.                                                                                                                   |
+| `showAddButton` / `showEditButton` | `boolean`                          | `false`     | Buttons that emit `add` / `edit`. Edit needs a value.                                                                                                                 |
+| `disableAdd` / `disableEdit`       | `boolean`                          | `false`     |                                                                                                                                                                       |
+| `row`, `field`                     | `object`, `string`                 |             | The document the field belongs to (e.g. a grid row): the doctype's link formatter then builds the text shown, as in the desk.                                         |
+| `variant`                          | `'subtle' \| 'outline' \| 'ghost'` | `'outline'` |                                                                                                                                                                       |
+| `size`                             | `'xs' \| 'sm' \| 'md' \| 'lg'`     | `'sm'`      |                                                                                                                                                                       |
+
+| Event               | Payload                         |                       |
+| ------------------- | ------------------------------- | --------------------- |
+| `update:modelValue` | `string \| null`                |                       |
+| `itemSelected`      | `{ value, label, description }` | The picked option.    |
+| `clear`             |                                 | The text was emptied. |
+| `add` / `edit`      |                                 |                       |
+
+Exposes `focus()`, `clear()` and `refreshValue()` (reads the title again after the document's title
+changed under the same name).
+
+## PhoneField
+
+Country code picker plus number, stored as `"<isd>-<number>"` (e.g. `+54-1155554444`), as the desk's
+Phone field.
+
+```vue
+<PhoneField
+  :field="{ fieldname: 'mobile_no', label: 'Mobile', reqd: 1, value: mobile }"
+  @update-phone="value => (mobile = value)"
+/>
+```
+
+| Prop                    | Type                                  | Default     |
+| ----------------------- | ------------------------------------- | ----------- |
+| `field`                 | `{ fieldname, label, reqd?, value? }` | required    |
+| `disabled`              | `boolean`                             | `false`     |
+| `editing`, `cancelEdit` | `boolean`                             | `false`     |
+| `variant`               | `'subtle' \| 'outline' \| 'ghost'`    | `'outline'` |
+
+Emits `update-phone(value, field)` and `invalid-phone(invalid, field)`.
+
+## DataGrid
+
+Editable grid of the transaction tools. Each column edits with the control of its type, rows are
+added, removed, checked and clicked, and the grid can show a barcode field and Add Multiple.
+
+```vue
+<DataGrid
+  v-model:data="items"
+  :columns="columns"
+  :filters-fields="{ item_code: { filters: { is_sales_item: 1 } } }"
+  show-scanbar
+  show-add-multiple
+  @item-selected="loadItemDetails"
+  @barcode-scanned="addByBarcode"
+/>
+```
+
+```javascript
+const columns = [
+  { field: 'item_code', label: 'Item', type: 'Link', options: 'Item', cols: 5, clearRow: true },
+  { field: 'qty', label: 'Qty', type: 'Float', cols: 2, addMultipleQtyField: true },
+  { field: 'rate', label: 'Rate', type: 'Currency', componentProps: { precision: 2, prefix: '$' } },
+  {
+    field: 'discount',
+    label: 'Discount',
+    type: 'Popover',
+    fields: [
+      { field: 'discount_percentage', label: 'Discount %', type: 'Percent' },
+      { field: 'discount_amount', label: 'Discount Amount', type: 'Currency' },
+    ],
+  },
+  { field: 'amount', label: 'Amount', type: 'Currency', readOnly: true },
+];
+```
+
+**Columns**
+
+| Key                        |                                                                                                                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `field`, `label`           |                                                                                                                                                                                                                     |
+| `type`                     | `Data` (TextInput), `Link` (LinkField), `Int`, `Float`, `Currency`, `Percent` (NumericField), `Date` (DateField), `Textarea`, or `Popover` (its `fields` edited in a popover, the first one previewed in the cell). |
+| `options`                  | Doctype of a `Link` column.                                                                                                                                                                                         |
+| `cols`                     | Twelfths of the width; the columns without it share the rest.                                                                                                                                                       |
+| `readOnly`                 | Shown as text: numbers in the site's format, links through their formatter, dates in the user's format.                                                                                                             |
+| `class`                    | Classes of the cell; `text-right` also aligns it to the right.                                                                                                                                                      |
+| `clearRow`                 | Emptying this `Link` empties the whole row.                                                                                                                                                                         |
+| `prefix`, `componentProps` | NumericField props of a number column (`precision`, `prefix`…). `Int` defaults to no decimals and `Percent` to a `%` suffix.                                                                                        |
+| `addMultipleQtyField`      | The column Add Multiple writes the quantity to; else the first `Int` or `Float`.                                                                                                                                    |
+
+**Props**
+
+| Prop                         | Type                              | Default   |                                                                                               |
+| ---------------------------- | --------------------------------- | --------- | --------------------------------------------------------------------------------------------- |
+| `data`                       | `object[]`                        | `[]`      | Edited in place; every change is also emitted as `update:data`.                               |
+| `columns`                    | `DataGridColumn[]`                | required  |                                                                                               |
+| `label`, `emptyMessage`      | `string`                          |           |                                                                                               |
+| `pageLength`                 | `number`                          | `10`      | Results per search in Link cells and Add Multiple.                                            |
+| `filtersFields`              | `{ [field]: { filters, query } }` | `{}`      | Search of each Link column.                                                                   |
+| `readOnly`                   | `boolean`                         | `false`   | Every cell as text, no row buttons.                                                           |
+| `showAddItem` / `showDelRow` | `boolean`                         | `true`    |                                                                                               |
+| `allowRowDelete`             | `boolean`                         | `false`   | Keeps the delete button in read-only mode.                                                    |
+| `rowClick`                   | `boolean`                         | `false`   | Emits `rowClick`.                                                                             |
+| `showCheck`                  | `boolean`                         | `false`   | A checkbox per row and one for all.                                                           |
+| `loading`                    | `boolean`                         | `false`   |                                                                                               |
+| `scrollHeight`               | `string`                          | `'300px'` | Rows scroll under a fixed header past this height.                                            |
+| `showScanbar`                | `boolean`                         | `false`   | Barcode field above the rows.                                                                 |
+| `showAddMultiple`            | `boolean`                         | `false`   | Search over the first Link column that adds one row per picked document, asking its quantity. |
+
+**Events**
+
+| Event                  | Payload                                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `update:data`          | `rows`                                                                                                            |
+| `rowChange`            | `row, field`                                                                                                      |
+| `rowAdd` / `rowRemove` | `row` / `row, index`                                                                                              |
+| `itemSelected`         | `{ row, itemData, column, index }`: a Link cell or Add Multiple picked `itemData`; fill the rest of the row here. |
+| `rowClick`             | `row, index`                                                                                                      |
+| `selectionChange`      | `checkedRows`                                                                                                     |
+| `barcodeScanned`       | `code`: on Enter, or after a pause of 500 ms for scanners that do not send it.                                    |
+| `barcodeCameraScan`    | The camera button of the barcode field.                                                                           |
+
+Each row keeps its own component while others are added or removed. Tab on the last row's delete
+button adds a row, as in the desk's child tables. Exposes `addRow()` and `removeRow(index)`.
+
+## QuickEntry
+
+Create/edit form in a dialog, driven by a store the host builds. It is what the add and edit buttons
+of a LinkField usually open.
+
+```vue
+<QuickEntry v-if="store.visible" :store="store" @created="doc => (customer = doc.name)" />
+```
+
+The store is reactive and provides:
+
+| Member                                                                          |                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `visible`, `mode` (`'create' \| 'edit'`), `label`                               | The title is "Create {label}" or "Edit {label}".                                                                                                                                        |
+| `sections`                                                                      | `[{ title, collapsible, fields: [{ fieldname, label, fieldtype, options, reqd }] }]`. Field types: `Data`, `Select`, `Link`, `Check` (stored as 1/0), `Phone`, `Small Text` and `Text`. |
+| `sectionState`, `fieldValues`, `fieldErrors`, `missingFields`, `disabledButton` |                                                                                                                                                                                         |
+| `toggleSection(section)`, `getSelectOptions(field)`, `close()`                  |                                                                                                                                                                                         |
+| `save()`                                                                        | Resolves to `{ success, doc, missingFields, fieldErrors, noChanges }`.                                                                                                                  |
+
+Emits `created(doc)`, `edited(doc)` and `close`. Results are reported with the desk's
+`frappe.show_alert`.
+
+## useDialog
+
+Opens a component in a frappe-ui dialog without mounting any host component. Call it during setup;
+outside a component it uses the last app that installed nvg-ui.
+
+```javascript
+import { useDialog } from 'nvg-ui';
+
+const dialog = useDialog();
+dialog.open(PaymentForm, {
+  props: { header: __('Payment'), size: '3xl', dismissableMask: false },
+  data: { invoice },
+  onClose: ({ data }) => data && reload(),
+});
+```
+
+Inside the component, `inject('dialogRef')` gives `{ data, options, close }`; `close(result)` closes
+the dialog and calls `onClose({ data: result })`.
+
+| `props` key             |                                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `header`, `description` |                                                                                                |
+| `size`                  | A frappe-ui size (`'xl'` by default). The classes `nagus-dialog--sm\|md\|lg` map to sizes too. |
+| `position`              | `'top'` or `'center'`.                                                                         |
+| `dismissableMask`       | `false` keeps a click outside from closing it.                                                 |
+| `closeOnEscape`         | `false` keeps Escape from closing it.                                                          |
+| `class`                 | Classes of the body.                                                                           |
+
+A dialog closes by itself when the desk changes route, so navigating from it (a LinkField's arrow, a
+link) never leaves it over the next page.
+
+## useConfirm
+
+```javascript
+import { useConfirm } from 'nvg-ui';
+
+const confirm = useConfirm();
+confirm.require({
+  header: __('Delete row'),
+  message: __('Delete this row?'),
+  acceptLabel: __('Delete'),
+  accept: () => removeRow(),
+  reject: () => {},
+  onHide: () => {},
+});
+```
+
+Yes has the focus, so Enter accepts. `accept` runs on Yes, `reject` on No, and `onHide` when it is
+closed any other way (Escape, the ×, a click outside, a route change).
+
+## toast
+
+frappe-ui's toast, shown in the stack the plugin mounts:
+
+```javascript
+import { toast } from 'nvg-ui';
+
+toast.success(__('Invoice created'), { description: name, duration: 4000 });
+toast.error(message);
+toast.warning(message);
+toast.info(message);
+```
+
+## useFormatting
+
+Props for number fields from a store holding the site's formats:
+
+```javascript
+const fmt = useFormatting({
+  currency: 'ARS',
+  currencyPrecision: 2,
+  floatPrecision: 3,
+  formatNumber: '#.###,##',
+});
+
+fmt.currencyProps(); // { precision: 2, prefix: '$ ' }
+fmt.floatProps(); // { precision: 3 }
+fmt.intProps(); // { precision: 0 }
+fmt.percentProps(); // { precision: 3, suffix: '%' }
+fmt.formatCurrency(1234.5, true); // '$ 1.234,50'
+fmt.truncateCurrency(10.129); // 10.12
+```
+
+## Frappe helpers
+
+- `call(method, args)`: `frappe.call` as a promise of `message`; outside the desk, a `fetch` to
+  `/api/method`.
+- `frappeCall(options)`: `frappe.call` with its full signature.
+- `groupFields(fields)`: groups doctype fields into the tabs, sections and columns of a form, by
+  their Tab, Section and Column Breaks.
+
+## Re-exported components
+
+So the apps import every UI piece from one place:
+
+- frappe-ui: `Button`, `TextInput`, `Select`, `DatePicker`, `Textarea`, `Combobox`, `Dialog`,
+  `Popover`, `Spinner`, `toast`, `portalTargetKey`, and `List`, `ListCell`, `ListHeader`,
+  `ListHeaderCell`, `ListRow`, `ListRows` (from `frappe-ui/list`).
+- reka-ui: `DialogTitle` and the stepper parts `StepperRoot`, `StepperItem`, `StepperTrigger`,
+  `StepperIndicator`, `StepperTitle`, `StepperSeparator`.
+
+See the frappe-ui documentation for their props.

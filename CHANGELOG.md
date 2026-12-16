@@ -1,3 +1,45 @@
+# 2.0.0 (unreleased)
+
+Replaces PrimeVue with frappe-ui. See [MIGRATION.md](MIGRATION.md) for how to update an app and
+[docs/components.md](docs/components.md) for the API.
+
+### ⚠ BREAKING CHANGES
+
+* PrimeVue is no longer a dependency, and its components, services and theme are no longer
+  exported: `DataTable`, `Column`, `Paginator`, `Menu`, `Checkbox`, `DynamicDialog`, `Tag`,
+  `ButtonGroup`, `Stepper`, `StepList`, `StepPanels`, `Step`, `StepPanel`, `ConfirmDialog`, `Toast`,
+  `InputText`, `InputNumber`, `FileUpload`, `Image`, `Divider`, `Calendar`, `MultiSelect`,
+  `ConfirmationService`, `DialogService`, `ToastService`, `useToast`, `usePrimeVue`, `PrimeVue` and
+  `Aura`. `Button`, `Select`, `DatePicker` and `Dialog` are now frappe-ui's.
+* `GridTable` is replaced by `DataGrid`; `AutoComplete` and `EntitySelector` by `LinkField`.
+* The plugin no longer installs PrimeVue or its services and takes no `locale` option.
+* `NumericField` drops `numberFormat` and `DateField` drops `dateFormat`: both read the desk's
+  formats.
+* `LinkField` takes `doctype` and a string `modelValue` instead of a `field` descriptor.
+* `useConfirm` is nvg-ui's own and needs no `<ConfirmDialog />`; `useDialog` needs no
+  `<DynamicDialog />`; toasts go through `toast.*` instead of `useToast().add()`.
+* `useFormatting().dateProps()` and the store's `dateFormat` are removed.
+* frappe-ui, reka-ui and vue-router are peer dependencies, and the app's bundler has to resolve
+  `frappe-ui/src/…` imports.
+
+### Features
+
+* `DataGrid`: editable cells per column type, Popover and Textarea columns, barcode field with camera
+  button, Add Multiple with quantity, checkboxes, read-only mode and stable row identity.
+* `LinkField`: server search with `filters`, `query` or `customCall`, document titles, link
+  formatters, go-to-document arrow and add/edit buttons.
+* `NumericField`: the site's number format, `precision`, `prefix`, `suffix`, `min` and `max`.
+* `DateField`: the user's date format and no dates after today unless `allowFutureDates`.
+* `useDialog`, `useConfirm` and `toast` without host components; dialogs close on a desk route
+  change.
+* Styles scoped to `.nvg-ui` and its portals; frappe-ui's theme tokens with dark mode.
+* `variant` prop on the fields (`outline` by default).
+
+### Tests
+
+* Playwright E2E tests of the components on the demo (`yarn e2e`) and a build and exports smoke
+  test.
+
 ## [1.27.4](https://github.com/NovigoTechnology/nvg-ui/compare/v1.27.3...v1.27.4) (2026-11-03)
 
 
