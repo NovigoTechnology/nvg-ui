@@ -357,9 +357,10 @@ fmt.truncateCurrency(10.129); // 10.12
 
 So the apps import every UI piece from one place:
 
-- frappe-ui: `Button`, `TextInput`, `Select`, `DatePicker`, `Textarea`, `Combobox`, `Dialog`,
-  `Popover`, `Spinner`, `toast`, `portalTargetKey`, and `List`, `ListCell`, `ListHeader`,
-  `ListHeaderCell`, `ListRow`, `ListRows` (from `frappe-ui/list`).
+- frappe-ui: `Button`, `TextInput`, `Select`, `MultiSelect`, `DatePicker`, `Textarea`,
+  `Checkbox`, `Combobox`, `Dialog`, `Popover`, `Dropdown`, `Breadcrumbs`, `Badge`, `Divider`,
+  `Spinner`, `toast`, `portalTargetKey`; `Tabs`, `TabList`, `TabTrigger`, `TabPanel`; and `List`,
+  `ListCell`, `ListHeader`, `ListHeaderCell`, `ListRow`, `ListRows` (from `frappe-ui/list`).
 - reka-ui: `DialogTitle` and the stepper parts `StepperRoot`, `StepperItem`, `StepperTrigger`,
   `StepperIndicator`, `StepperTitle`, `StepperSeparator`.
 

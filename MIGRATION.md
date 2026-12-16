@@ -81,13 +81,17 @@ them.
 | `InputText`                                                     | `TextInput`                                                                                            |
 | `InputNumber`                                                   | `NumericField`                                                                                         |
 | `Calendar`                                                      | `DateField` / `DatePicker`                                                                             |
-| `Select`, `MultiSelect`                                         | `Select` (frappe-ui), `Combobox`                                                                       |
+| `Select`, `MultiSelect`                                         | `Select`, `MultiSelect`, `Combobox`                                                                    |
 | `Dialog`, `DynamicDialog`, `DialogService`                      | `Dialog` (frappe-ui), `useDialog`                                                                      |
 | `ConfirmDialog`, `ConfirmationService`, `useConfirm` (PrimeVue) | `useConfirm` (nvg-ui)                                                                                  |
 | `Toast`, `ToastService`, `useToast`                             | `toast`                                                                                                |
 | `Stepper`, `StepList`, `StepPanels`, `Step`, `StepPanel`        | `StepperRoot`, `StepperItem`, `StepperTrigger`, `StepperIndicator`, `StepperTitle`, `StepperSeparator` |
 | `Button`, `ButtonGroup`                                         | `Button` (frappe-ui)                                                                                   |
-| `Checkbox`, `Tag`, `Menu`, `Divider`, `Image`, `FileUpload`     | frappe-ui's own, imported from frappe-ui                                                               |
+| `Checkbox`, `Divider`, `Breadcrumb`                             | `Checkbox`, `Divider`, `Breadcrumbs`                                                                   |
+| `Tag`                                                           | `Badge`                                                                                                |
+| `Menu`, `TieredMenu`                                            | `Dropdown`                                                                                             |
+| `Tabs`, `TabList`, `Tab`, `TabPanels`, `TabPanel`               | `Tabs`, `TabList`, `TabTrigger`, `TabPanel`                                                            |
+| `Image`, `FileUpload`                                           | frappe-ui's own, imported from frappe-ui                                                               |
 | `PrimeVue`, `Aura`, `usePrimeVue`, `translatableLocale`         | —                                                                                                      |
 
 **Components**
