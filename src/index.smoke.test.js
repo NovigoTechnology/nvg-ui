@@ -21,6 +21,8 @@ const EXPORTS = [
   'DataGrid',
   'DateField',
   'DatePicker',
+  'DateRangePicker',
+  'DateTimePicker',
   'Dialog',
   'DialogTitle',
   'Divider',

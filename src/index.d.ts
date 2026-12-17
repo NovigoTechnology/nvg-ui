@@ -122,7 +122,7 @@ export interface DataGridProps {
 export const DataGrid: DefineComponent<DataGridProps>;
 
 export interface DialogOpenOptions {
-  /** header, dismissableMask, position ('top' | 'center'), class (nagus-dialog--sm|md|lg) */
+  /** header, description, showHeader (false hides the header), dismissableMask, closeOnEscape, position ('top' by default | 'center'), size, class (nagus-dialog--sm|md|lg) */
   props?: Record<string, any>;
   data?: any;
   onClose?: (result: { data: any; type: string }) => void;
@@ -202,6 +202,8 @@ export {
   TextInput,
   Select,
   DatePicker,
+  DateRangePicker,
+  DateTimePicker,
   Textarea,
   Combobox,
   Dialog,

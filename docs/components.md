@@ -284,8 +284,9 @@ the dialog and calls `onClose({ data: result })`.
 | `props` key             |                                                                                                |
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | `header`, `description` |                                                                                                |
+| `showHeader`            | `false` hides the header and its × button; `header` stays as the title for screen readers.     |
 | `size`                  | A frappe-ui size (`'xl'` by default). The classes `nagus-dialog--sm\|md\|lg` map to sizes too. |
-| `position`              | `'top'` or `'center'`.                                                                         |
+| `position`              | `'top'` (default) or `'center'`.                                                               |
 | `dismissableMask`       | `false` keeps a click outside from closing it.                                                 |
 | `closeOnEscape`         | `false` keeps Escape from closing it.                                                          |
 | `class`                 | Classes of the body.                                                                           |
@@ -357,7 +358,7 @@ fmt.truncateCurrency(10.129); // 10.12
 
 So the apps import every UI piece from one place:
 
-- frappe-ui: `Button`, `TextInput`, `Select`, `MultiSelect`, `DatePicker`, `Textarea`,
+- frappe-ui: `Button`, `TextInput`, `Select`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `DateTimePicker`, `Textarea`,
   `Checkbox`, `Combobox`, `Dialog`, `Popover`, `Dropdown`, `Breadcrumbs`, `Badge`, `Divider`,
   `Spinner`, `toast`, `portalTargetKey`; `Tabs`, `TabList`, `TabTrigger`, `TabPanel`; and `List`,
   `ListCell`, `ListHeader`, `ListHeaderCell`, `ListRow`, `ListRows` (from `frappe-ui/list`).

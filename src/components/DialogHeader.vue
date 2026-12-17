@@ -1,5 +1,9 @@
 <template>
-  <header class="nvg-dialog__header">
+  <template v-if="hidden">
+    <DialogTitle class="sr-only">{{ title }}</DialogTitle>
+    <DialogDescription class="sr-only">{{ description || title }}</DialogDescription>
+  </template>
+  <header v-else class="nvg-dialog__header">
     <DialogTitle class="nvg-dialog__title">{{ title }}</DialogTitle>
     <DialogDescription class="sr-only">{{ description || title }}</DialogDescription>
     <button
@@ -20,11 +24,15 @@ import { DialogDescription, DialogTitle } from 'reka-ui';
  * Header shared by every nvg-ui dialog, styled like Desk modals: the title, a bottom border and a
  * small × button. Goes first inside a frappe-ui Dialog rendered with `bare`. It also gives the
  * dialog the accessible description reka-ui asks for, hidden on screen (the title when none is given).
+ * With `hidden`, only the title and description are kept, for screen readers: no visible header
+ * and no × button, so focus starts on the content.
  */
 defineProps({
   title: { type: String, default: '' },
   /** Read by screen readers only. */
   description: { type: String, default: '' },
+  /** Leaves the header off screen, keeping its title and description for screen readers. */
+  hidden: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['close']);

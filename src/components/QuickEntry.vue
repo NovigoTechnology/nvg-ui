@@ -3,6 +3,7 @@
     :open="store.visible"
     :title="title"
     size="3xl"
+    position="top"
     @update:open="onOpenChange"
     @after-leave="emit('close')"
   >
