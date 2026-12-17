@@ -91,7 +91,7 @@ const mount = (name, props = {}) => {
     emits.map(event => [
       `on${event[0].toUpperCase()}${event.slice(1)}`,
       (...args) => {
-        state.events.push({ event, args: JSON.parse(JSON.stringify(args ?? null)) });
+        state.events.push({ event, args: JSON.parse(JSON.stringify(args)) });
         if (event.startsWith('update:')) state.props[event.slice(7)] = args[0];
       },
     ])
