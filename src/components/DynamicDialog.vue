@@ -2,7 +2,7 @@
   <Dialog
     :open="visible.value"
     :size="size"
-    :position="dialogProps.position === 'top' ? 'top' : 'center'"
+    :position="dialogProps.position === 'center' ? 'center' : 'top'"
     bare
     @update:open="onOpenChange"
     @after-leave="emit('afterLeave')"
@@ -11,6 +11,7 @@
       <DialogHeader
         :title="dialogProps.header"
         :description="dialogProps.description"
+        :hidden="dialogProps.showHeader === false"
         @close="dialogRef.value.close()"
       />
       <div class="nvg-dialog-body" :class="bodyClass">
@@ -29,7 +30,9 @@ import Dialog from 'frappe-ui/src/components/Dialog/Dialog.vue';
  * The frappe-ui Dialog that `useDialog().open()` renders: it shows the opened component and hands
  * it `dialogRef` (data, options, close). Closing, from the
  * component or by the user, goes through `dialogRef.value.close()`, which reports it to the opener.
- * The header is drawn here, like Desk modals: title, bottom border and a small × button.
+ * The header is drawn here, like Desk modals: title, bottom border and a small × button;
+ * `showHeader: false` leaves it off screen (a search box, a picker) while keeping its title for
+ * screen readers.
  */
 const props = defineProps({
   component: { type: [Object, Function], required: true },
