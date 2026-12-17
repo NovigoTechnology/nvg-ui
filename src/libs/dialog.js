@@ -22,8 +22,8 @@ function closeOnRouteChange(dialogRef) {
 
 /**
  * Opens `component` in a frappe-ui Dialog:
- * - `options.props`: header, description (for screen readers), dismissableMask, closeOnEscape,
- *   position, size (a frappe-ui size) or class
+ * - `options.props`: header, description (for screen readers), showHeader (false hides the header),
+ *   dismissableMask, closeOnEscape, position, size (a frappe-ui size) or class
  *   (nagus-dialog--sm|md|lg sets the size);
  * - `options.data`: read and written by the component through `inject('dialogRef').value.data`;
  * - `options.onClose({ data })`: called with what the component passed to `dialogRef.value.close`.

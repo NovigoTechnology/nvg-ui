@@ -284,8 +284,9 @@ the dialog and calls `onClose({ data: result })`.
 | `props` key             |                                                                                                |
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | `header`, `description` |                                                                                                |
+| `showHeader`            | `false` hides the header and its × button; `header` stays as the title for screen readers.     |
 | `size`                  | A frappe-ui size (`'xl'` by default). The classes `nagus-dialog--sm\|md\|lg` map to sizes too. |
-| `position`              | `'top'` or `'center'`.                                                                         |
+| `position`              | `'top'` (default) or `'center'`.                                                               |
 | `dismissableMask`       | `false` keeps a click outside from closing it.                                                 |
 | `closeOnEscape`         | `false` keeps Escape from closing it.                                                          |
 | `class`                 | Classes of the body.                                                                           |
