@@ -5,12 +5,11 @@ import { computed } from 'vue';
  * @property {string} [currency]
  * @property {number} [currencyPrecision]
  * @property {number} [floatPrecision]
- * @property {string} [formatNumber] - PrimeVue-style number pattern, e.g. '#,##0.00'
- * @property {string} [dateFormat]
+ * @property {string} [formatNumber] - Number pattern, e.g. '#,##0.00'
  */
 
 /**
- * Number/currency/date formatting helpers driven by a plain options object.
+ * Number/currency formatting helpers driven by a plain options object.
  * Assumes the global Frappe helper `get_currency_symbol` is available on the
  * page; falls back to the raw currency code otherwise (see `prefix` below).
  * @param {FormattingStore} store
@@ -21,7 +20,6 @@ import { computed } from 'vue';
  *   floatProps: (extra?: Object.<string, any>) => Object.<string, any>,
  *   intProps: (extra?: Object.<string, any>) => Object.<string, any>,
  *   percentProps: (extra?: Object.<string, any>) => Object.<string, any>,
- *   dateProps: (extra?: Object.<string, any>) => Object.<string, any>,
  * }}
  */
 export function useFormatting(store) {
@@ -77,68 +75,44 @@ export function useFormatting(store) {
   };
 
   /**
-   * Props for a currency NumericField: store precision, prefix and grouping.
+   * Props for a currency NumericField: store precision and prefix.
    * @param {Object.<string, any>} [extra] - Overrides/extends the base props
    * @returns {Object.<string, any>}
    */
   const currencyProps = (extra = {}) => ({
-    numberFormat: store.formatNumber,
-    minFractionDigits: store.currencyPrecision,
-    maxFractionDigits: store.currencyPrecision,
-    useGrouping: true,
+    precision: store.currencyPrecision,
     prefix: prefix.value,
     ...extra,
   });
 
   /**
-   * Props for a float NumericField: store precision and grouping, no prefix.
+   * Props for a float NumericField: store precision, no prefix.
    * @param {Object.<string, any>} [extra]
    * @returns {Object.<string, any>}
    */
   const floatProps = (extra = {}) => ({
-    numberFormat: store.formatNumber,
-    minFractionDigits: store.floatPrecision,
-    maxFractionDigits: store.floatPrecision,
-    useGrouping: true,
+    precision: store.floatPrecision,
     ...extra,
   });
 
   /**
-   * Props for an integer NumericField: zero fraction digits, grouped.
+   * Props for an integer NumericField: no decimals.
    * @param {Object.<string, any>} [extra]
    * @returns {Object.<string, any>}
    */
   const intProps = (extra = {}) => ({
-    numberFormat: store.formatNumber,
-    minFractionDigits: 0,
-    maxFractionDigits: 0,
-    useGrouping: true,
+    precision: 0,
     ...extra,
   });
 
   /**
-   * Props for a percent NumericField: float precision, '%' suffix, no grouping.
+   * Props for a percent NumericField: float precision and a '%' suffix.
    * @param {Object.<string, any>} [extra]
    * @returns {Object.<string, any>}
    */
   const percentProps = (extra = {}) => ({
-    numberFormat: store.formatNumber,
-    minFractionDigits: store.floatPrecision,
-    maxFractionDigits: store.floatPrecision,
-    useGrouping: false,
+    precision: store.floatPrecision,
     suffix: '%',
-    ...extra,
-  });
-
-  /**
-   * Props for a DatePicker: store.dateFormat (defaulting to 'dd/mm/yy'), manual input.
-   * @param {Object.<string, any>} [extra]
-   * @returns {Object.<string, any>}
-   */
-  const dateProps = (extra = {}) => ({
-    fluid: true,
-    dateFormat: store.dateFormat || 'dd/mm/yy',
-    manualInput: true,
     ...extra,
   });
 
@@ -149,6 +123,5 @@ export function useFormatting(store) {
     floatProps,
     intProps,
     percentProps,
-    dateProps,
   };
 }

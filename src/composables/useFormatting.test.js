@@ -7,7 +7,6 @@ describe('useFormatting', () => {
     currencyPrecision: 2,
     floatPrecision: 3,
     formatNumber: '#,##0.00',
-    dateFormat: 'dd/mm/yy',
   };
 
   beforeEach(() => {
@@ -53,10 +52,7 @@ describe('useFormatting', () => {
     const { currencyProps } = useFormatting(store);
 
     expect(currencyProps()).toEqual({
-      numberFormat: store.formatNumber,
-      minFractionDigits: store.currencyPrecision,
-      maxFractionDigits: store.currencyPrecision,
-      useGrouping: true,
+      precision: store.currencyPrecision,
       prefix: '$ ',
     });
     expect(currencyProps({ disabled: true })).toMatchObject({ disabled: true });
@@ -66,43 +62,24 @@ describe('useFormatting', () => {
     const { floatProps } = useFormatting(store);
 
     expect(floatProps()).toEqual({
-      numberFormat: store.formatNumber,
-      minFractionDigits: store.floatPrecision,
-      maxFractionDigits: store.floatPrecision,
-      useGrouping: true,
+      precision: store.floatPrecision,
     });
   });
 
-  it('builds intProps with zero fraction digits', () => {
+  it('builds intProps with no decimals', () => {
     const { intProps } = useFormatting(store);
 
     expect(intProps()).toEqual({
-      numberFormat: store.formatNumber,
-      minFractionDigits: 0,
-      maxFractionDigits: 0,
-      useGrouping: true,
+      precision: 0,
     });
   });
 
-  it('builds percentProps with a % suffix and no grouping', () => {
+  it('builds percentProps with a % suffix', () => {
     const { percentProps } = useFormatting(store);
 
     expect(percentProps()).toEqual({
-      numberFormat: store.formatNumber,
-      minFractionDigits: store.floatPrecision,
-      maxFractionDigits: store.floatPrecision,
-      useGrouping: false,
+      precision: store.floatPrecision,
       suffix: '%',
-    });
-  });
-
-  it('builds dateProps defaulting dateFormat when the store has none', () => {
-    const { dateProps } = useFormatting({ ...store, dateFormat: undefined });
-
-    expect(dateProps()).toEqual({
-      fluid: true,
-      dateFormat: 'dd/mm/yy',
-      manualInput: true,
     });
   });
 });

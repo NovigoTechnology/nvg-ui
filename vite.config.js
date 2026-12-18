@@ -12,24 +12,24 @@ import { resolve } from 'path';
 function getGlobalName(id) {
   // Core libraries
   if (id === 'vue') return 'Vue';
-  if (id === 'primevue') return 'PrimeVue';
+  if (id === 'frappe-ui') return 'FrappeUI';
   if (id === 'lodash-es') return '_';
   if (id === 'mitt') return 'mitt';
-
-  // PrimeVue submodules: primevue/component -> primevue.component
-  if (id.startsWith('primevue/')) {
-    const componentName = id.replace('primevue/', '');
-    return `primevue.${componentName}`;
-  }
-
-  // PrimeUIX themes: @primeuix/themes/aura -> aura
-  if (id.startsWith('@primeuix/themes/')) {
-    return id.replace('@primeuix/themes/', '');
-  }
 
   // Default: use the module ID
   return id;
 }
+
+/**
+ * Only for the demo's dev server. The components import frappe-ui's sources (`frappe-ui/src/...`),
+ * which its `exports` map does not publish, so Vite cannot resolve them on its own. The build
+ * leaves those imports external for the consuming app to resolve, so it must not get this alias:
+ * the absolute path would no longer match `external` and frappe-ui would end up in the bundle.
+ */
+const frappeUiSourceAlias = {
+  find: /^frappe-ui\/src\//,
+  replacement: `${resolve(__dirname, 'node_modules/frappe-ui/src')}/`,
+};
 
 export default defineConfig(({ command }) => {
   const commonConfig = {
@@ -40,7 +40,19 @@ export default defineConfig(({ command }) => {
   };
 
   if (command === 'serve') {
-    return { ...commonConfig, root: resolve(__dirname, 'demo') };
+    return {
+      ...commonConfig,
+      root: resolve(__dirname, 'demo'),
+      resolve: {
+        alias: [
+          frappeUiSourceAlias,
+          ...Object.entries(commonConfig.resolve.alias).map(([find, replacement]) => ({
+            find,
+            replacement,
+          })),
+        ],
+      },
+    };
   } else {
     return {
       ...commonConfig,
@@ -52,15 +64,7 @@ export default defineConfig(({ command }) => {
         },
         rollupOptions: {
           // Externalize dependencies to reduce bundle size
-          external: [
-            'vue',
-            'primevue',
-            /^primevue\/.*/, // All PrimeVue sub-imports
-            '@primeuix/themes',
-            /^@primeuix\/themes\/.*/,
-            'lodash-es',
-            'mitt',
-          ],
+          external: ['vue', 'frappe-ui', /^frappe-ui\/.*/, 'reka-ui', 'lodash-es', 'mitt'],
           output: {
             exports: 'named',
             // Dynamic globals generation
