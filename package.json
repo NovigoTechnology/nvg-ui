@@ -56,7 +56,7 @@
   },
   "dependencies": {
     "dompurify": "3.5.1",
-    "libphonenumber-js": "^1.13.18",
+    "libphonenumber-js": "^1.13.19",
     "lodash-es": "^4.18.1",
     "mitt": "^3.0.1"
   },
