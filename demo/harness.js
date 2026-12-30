@@ -25,6 +25,13 @@ import NvgUI, {
  */
 
 const COMPONENTS = {
+  /** A GenericList whose `actions` slot comes and goes with `withActions`. */
+  GenericListToggledActions: ({ withActions, ...props }) =>
+    h(
+      GenericList,
+      props,
+      withActions ? { actions: ({ row }) => h('button', `Open ${row.name}`) } : {}
+    ),
   DataGrid,
   DateField,
   FlowRowActions,

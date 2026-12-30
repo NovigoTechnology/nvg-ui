@@ -211,4 +211,81 @@ test.describe('GenericList', () => {
     expect([action.web_method, row.name]).toEqual(['print_task', 'TASK-001']);
     expect(await serverCalls(page, run)).toHaveLength(2);
   });
+
+  test('makes room for as many actions as the rows have', async ({ page }) => {
+    await mount(page);
+    await page.evaluate(() => {
+      const { call } = window.frappe;
+      const action = index => ({
+        name: `FA-${index}`,
+        title: `Action ${index}`,
+        action_type: 'Both',
+        is_primary_web_action: index < 5,
+      });
+      const actions = { 'TASK-002': [1, 2, 3, 4, 5].map(action) };
+      window.frappe.call = options =>
+        options.method.endsWith('get_list_flow_actions')
+          ? Promise.resolve(options.callback({ message: { actions } }))
+          : call(options);
+    });
+    await mount(page, 'GenericList', { ...PROPS, flow: true }, SITE);
+
+    const row = rows(page).nth(1);
+    await expect(row.getByRole('button')).toHaveCount(5);
+    const overlap = () =>
+      row.evaluate(element => {
+        const cells = [...element.querySelectorAll('[data-slot="list-cell"]')];
+        const button = element.querySelector('button').getBoundingClientRect();
+        return cells.at(-2).getBoundingClientRect().right - button.left;
+      });
+    await expect.poll(overlap).toBeLessThanOrEqual(0);
+  });
+
+  test('does not run an action of an open menu while the list reloads', async ({ page }) => {
+    const run = 'nvg_base.api.flow_control.run_flow_action';
+    await mount(page, 'GenericList', { ...PROPS, flow: true }, SITE);
+    await rows(page).first().getByRole('button', { name: 'Actions' }).click();
+    const reject = page.getByRole('menuitem', { name: 'Reject' });
+    await expect(reject).toBeVisible();
+
+    await page.evaluate(() => {
+      window.mockServer.delay = () => 60000;
+      window.harness.setProps({ filters: [['status', '=', 'Closed']] });
+    });
+    await expect(page.locator('[aria-busy="true"]')).toBeVisible();
+    await reject.click();
+
+    await expect(page.getByRole('button', { name: 'Confirm' })).toBeHidden();
+    expect(await serverCalls(page, run)).toHaveLength(0);
+  });
+
+  test('starts over when the doctype changes', async ({ page }) => {
+    await mount(page, 'GenericList', PROPS, SITE);
+    await page.getByRole('button', { name: 'Last Page' }).click();
+    await expect(rows(page)).toHaveCount(5);
+
+    await page.evaluate(() => {
+      window.mockServer.delay = () => 1000;
+      window.harness.setProps({ doctype: 'Other Task' });
+    });
+    await expect(rows(page)).toHaveCount(0);
+    await expect(rows(page)).toHaveCount(20);
+    const calls = await serverCalls(page, 'frappe.client.get_list');
+    expect(calls.at(-1).args).toMatchObject({ doctype: 'Other Task', limit_start: 0 });
+  });
+
+  test('adds and removes the column of an actions slot that comes and goes', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Open TASK-001' });
+    await mount(page, 'GenericListToggledActions', { ...PROPS, withActions: false }, SITE);
+    await expect(rows(page)).toHaveCount(20);
+    await expect(page.getByRole('columnheader')).toHaveCount(4);
+
+    await page.evaluate(() => window.harness.setProps({ withActions: true }));
+    await expect(button).toBeVisible();
+    await expect(page.getByRole('columnheader')).toHaveCount(5);
+
+    await page.evaluate(() => window.harness.setProps({ withActions: false }));
+    await expect(button).toBeHidden();
+    await expect(page.getByRole('columnheader')).toHaveCount(4);
+  });
 });

@@ -150,8 +150,12 @@ const runAction = async (action, text) => {
   if (action.web_method) emit('flow-action', { action, row: props.row });
 };
 
-/** @param {Object} action */
+/**
+ * A menu left open does not close when the actions are disabled, so its options are blocked here.
+ * @param {Object} action
+ */
 const onActionClick = action => {
+  if (props.disabled || executing.value) return;
   if (action.action_type === 'Web') {
     emit('flow-action', { action, row: props.row });
   } else if (action.allow_comment) {

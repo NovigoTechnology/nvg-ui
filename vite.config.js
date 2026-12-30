@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js';
+import { copyFileSync } from 'fs';
 import { resolve } from 'path';
 
 /**
@@ -31,6 +32,21 @@ const frappeUiSourceAlias = {
   replacement: `${resolve(__dirname, 'node_modules/frappe-ui/src')}/`,
 };
 
+/** Leaves the types next to the bundle in every build, also when only they change in watch mode. */
+const copyTypes = () => {
+  const types = resolve(__dirname, 'src/index.d.ts');
+  return {
+    name: 'copy-types',
+    apply: 'build',
+    buildStart() {
+      this.addWatchFile(types);
+    },
+    writeBundle({ dir }) {
+      copyFileSync(types, resolve(dir, 'index.d.ts'));
+    },
+  };
+};
+
 export default defineConfig(({ command }) => {
   const commonConfig = {
     plugins: [vue(), cssInjectedByJsPlugin()],
@@ -56,6 +72,7 @@ export default defineConfig(({ command }) => {
   } else {
     return {
       ...commonConfig,
+      plugins: [...commonConfig.plugins, copyTypes()],
       build: {
         lib: {
           entry: resolve(__dirname, 'src/index.js'),

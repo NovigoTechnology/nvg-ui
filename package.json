@@ -62,7 +62,7 @@
   },
   "scripts": {
     "dev": "vite --config vite.config.js",
-    "build": "vite build --config vite.config.js && cp src/index.d.ts dist/index.d.ts",
+    "build": "vite build --config vite.config.js",
     "watch": "vite build --config vite.config.js --watch --emptyOutDir false",
     "hooks:install": "husky",
     "package:check": "npm_config_cache=/tmp/nvg-ui-npm-cache npm pack --dry-run --json --ignore-scripts | node scripts/check-package.mjs",
