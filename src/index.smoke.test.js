@@ -41,6 +41,7 @@ const EXPORTS = [
   'MultiSelect',
   'NumericField',
   'PhoneField',
+  'EmailField',
   'Popover',
   'QuickEntry',
   'Select',
@@ -65,6 +66,7 @@ const EXPORTS = [
   'useConfirm',
   'useDialog',
   'useFormatting',
+  'useQuickEntry',
 ];
 
 /** Packages the consuming app provides, which the bundle must import instead of including. */

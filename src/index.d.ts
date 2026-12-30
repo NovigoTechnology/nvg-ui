@@ -37,6 +37,70 @@ export interface LinkFieldProps {
 
 export interface QuickEntryProps {
   store: Record<string, any>;
+  /** A frappe-ui dialog size; `'3xl'` by default. */
+  size?: string;
+}
+
+/** A condition on the document: a function, a fieldname or a Frappe `eval:` expression. */
+export type QuickEntryCondition = string | ((doc: Record<string, any>) => any);
+
+export interface QuickEntryField {
+  fieldtype: string;
+  fieldname?: string;
+  label?: string;
+  options?: string | string[];
+  default?: any;
+  reqd?: boolean | number;
+  hidden?: boolean | number;
+  disabled?: boolean | number;
+  depends_on?: QuickEntryCondition;
+  mandatory_depends_on?: QuickEntryCondition;
+  read_only_depends_on?: QuickEntryCondition;
+  /** Filters of a Link, or a function that builds them from the document. */
+  filters?: Record<string, any> | ((doc: Record<string, any>) => Record<string, any>);
+  validations?: { condition?: QuickEntryCondition; rule: QuickEntryCondition; message: string }[];
+  onChange?: (value: any, store: QuickEntryStore) => void;
+  allow_future_dates?: boolean;
+  /** Section Break only. */
+  collapsible?: boolean | number;
+  /** Section Break only: how many columns its fields take; 2 when not set. */
+  columns?: number;
+  [key: string]: any;
+}
+
+export interface QuickEntryPayload {
+  data: Record<string, any>;
+  /** Only when editing. */
+  doc_name?: string;
+}
+
+/** A whitelisted method, or a function that saves and resolves to the document or its name. */
+export type QuickEntryApi = string | ((payload: QuickEntryPayload) => Promise<any>);
+
+export interface QuickEntryStore {
+  visible: boolean;
+  mode: 'create' | 'edit';
+  label: string;
+  docName: string | null;
+  fieldValues: Record<string, any>;
+  fieldErrors: Record<string, string>;
+  missingFields: string[];
+  open(
+    fields: QuickEntryField[],
+    api: QuickEntryApi,
+    label?: string,
+    values?: Record<string, any>
+  ): void;
+  edit(
+    fields: QuickEntryField[],
+    api: QuickEntryApi,
+    docName: string,
+    label?: string,
+    values?: Record<string, any>
+  ): void;
+  close(): void;
+  save(): Promise<Record<string, any>>;
+  [key: string]: any;
 }
 
 export interface PhoneFieldProps {
@@ -44,6 +108,17 @@ export interface PhoneFieldProps {
   disabled?: boolean;
   cancelEdit?: boolean;
   editing?: boolean;
+  variant?: 'subtle' | 'outline' | 'ghost';
+}
+
+export interface EmailFieldProps {
+  modelValue?: string;
+  id?: string;
+  label?: string;
+  required?: boolean;
+  disabled?: boolean;
+  /** Message shown under the field. */
+  error?: string;
   variant?: 'subtle' | 'outline' | 'ghost';
 }
 
@@ -81,6 +156,7 @@ export interface DateFieldProps {
 export const LinkField: DefineComponent<LinkFieldProps>;
 export const QuickEntry: DefineComponent<QuickEntryProps>;
 export const PhoneField: DefineComponent<PhoneFieldProps>;
+export const EmailField: DefineComponent<EmailFieldProps>;
 export const NumericField: DefineComponent<NumericFieldProps>;
 export const DateField: DefineComponent<DateFieldProps>;
 
@@ -262,6 +338,7 @@ export interface FormattingHelpers {
  * Number/currency formatting helpers
  */
 export function useFormatting(store: FormattingStore): FormattingHelpers;
+export function useQuickEntry(): QuickEntryStore;
 
 // Plugin Installation
 declare const plugin: Plugin;

@@ -2,7 +2,7 @@
   <Dialog
     :open="store.visible"
     :title="title"
-    size="3xl"
+    :size="size"
     position="top"
     @update:open="onOpenChange"
     @after-leave="emit('close')"
@@ -38,17 +38,67 @@
           </svg>
         </button>
 
-        <div v-if="isOpen(section)" class="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+        <div
+          v-if="isOpen(section)"
+          class="grid grid-cols-1 gap-x-4 gap-y-3"
+          :class="
+            section.columns
+              ? 'items-start sm:grid-cols-[repeat(var(--section-columns),minmax(0,1fr))]'
+              : 'sm:grid-cols-2'
+          "
+          :style="section.columns ? { '--section-columns': section.columns } : undefined"
+        >
           <template v-for="field in section.fields" :key="field.fieldname">
-            <TextInput
-              v-if="field.fieldtype === 'Data'"
+            <EmailField
+              v-if="field.fieldtype === 'Data' && field.options === 'Email'"
               :id="field.fieldname"
               :label="__(field.label)"
               :required="!!field.reqd"
               :error="fieldError(field)"
+              :disabled="!!field.disabled"
+              :model-value="store.fieldValues[field.fieldname] || ''"
+              @update:model-value="value => setValue(field, value)"
+              @invalid="message => setFieldError(field, message)"
+            />
+
+            <TextInput
+              v-else-if="field.fieldtype === 'Data'"
+              :id="field.fieldname"
+              :label="__(field.label)"
+              :required="!!field.reqd"
+              :error="fieldError(field)"
+              :disabled="!!field.disabled"
               :model-value="store.fieldValues[field.fieldname]"
               variant="outline"
               @update:model-value="value => setValue(field, value)"
+              @blur="store.validateField?.(field)"
+            />
+
+            <TextInput
+              v-else-if="field.fieldtype === 'Numeric'"
+              :id="field.fieldname"
+              :label="__(field.label)"
+              :required="!!field.reqd"
+              :error="fieldError(field)"
+              :disabled="!!field.disabled"
+              :model-value="store.fieldValues[field.fieldname]"
+              inputmode="numeric"
+              variant="outline"
+              @beforeinput="onlyDigits"
+              @update:model-value="value => setValue(field, value)"
+              @blur="store.validateField?.(field)"
+            />
+
+            <DateField
+              v-else-if="field.fieldtype === 'Date'"
+              :id="field.fieldname"
+              :label="__(field.label)"
+              :required="!!field.reqd"
+              :error="fieldError(field)"
+              :disabled="!!field.disabled"
+              :allow-future-dates="!!field.allow_future_dates"
+              :model-value="store.fieldValues[field.fieldname] || ''"
+              @update:model-value="value => setValue(field, value || null)"
             />
 
             <Select
@@ -57,6 +107,7 @@
               :label="__(field.label)"
               :required="!!field.reqd"
               :error="fieldError(field)"
+              :disabled="!!field.disabled"
               :model-value="store.fieldValues[field.fieldname] ?? null"
               :options="store.getSelectOptions(field)"
               variant="outline"
@@ -70,6 +121,8 @@
               :label="__(field.label)"
               :required="!!field.reqd"
               :error="fieldError(field)"
+              :disabled="!!field.disabled"
+              :filters="field.filters"
               :model-value="store.fieldValues[field.fieldname] || null"
               :show-go-to-doc="false"
               @update:model-value="value => setValue(field, value || null)"
@@ -80,6 +133,7 @@
               :id="field.fieldname"
               class="self-end"
               :label="__(field.label)"
+              :disabled="!!field.disabled"
               :model-value="!!store.fieldValues[field.fieldname]"
               @update:model-value="value => setValue(field, value ? 1 : 0)"
             />
@@ -87,6 +141,7 @@
             <PhoneField
               v-else-if="field.fieldtype === 'Phone'"
               :field="{ ...field, value: store.fieldValues[field.fieldname] }"
+              :disabled="!!field.disabled"
               @update-phone="value => setValue(field, value)"
               @invalid-phone="
                 (invalid, phoneField, message) =>
@@ -101,10 +156,22 @@
               :label="__(field.label)"
               :required="!!field.reqd"
               :error="fieldError(field)"
+              :disabled="!!field.disabled"
               :model-value="store.fieldValues[field.fieldname]"
               :rows="2"
               variant="outline"
               @update:model-value="value => setValue(field, value)"
+            />
+
+            <slot
+              v-else
+              :name="`field-${field.fieldtype}`"
+              :field="field"
+              :value="store.fieldValues[field.fieldname]"
+              :error="fieldError(field)"
+              :mode="store.mode"
+              :set-value="value => setValue(field, value)"
+              :set-error="message => setFieldError(field, message)"
             />
           </template>
         </div>
@@ -133,21 +200,26 @@ import Dialog from 'frappe-ui/src/components/Dialog/Dialog.vue';
 import Select from 'frappe-ui/src/components/Select/Select.vue';
 import Textarea from 'frappe-ui/src/components/Textarea/Textarea.vue';
 import TextInput from 'frappe-ui/src/components/TextInput/TextInput.vue';
+import DateField from './DateField.vue';
+import EmailField from './EmailField.vue';
 import LinkField from './LinkField.vue';
 import PhoneField from './PhoneField.vue';
 
 /**
  * Create / edit form for a document in a dialog, built from the fields of a quick-entry store:
  * the store holds the field list, values, sections and validation, and saves through its API.
- * The dialog renders it on frappe-ui and reports the outcome with the desk's alerts.
+ * The dialog renders it on frappe-ui and reports the outcome with the desk's alerts. A field type
+ * of the host app is rendered through the `field-<fieldtype>` slot.
  */
 const props = defineProps({
   /**
    * Quick-entry store: visible, mode, label, sections, sectionState, fieldValues, missingFields,
    * fieldErrors, disabledButton, and the actions toggleSection,
-   * getSelectOptions, save and close.
+   * getSelectOptions, save and close. `useQuickEntry` builds one.
    */
   store: { type: Object, required: true },
+  /** A frappe-ui dialog size. */
+  size: { type: String, default: '3xl' },
 });
 
 const emit = defineEmits(['close', 'created', 'edited']);
@@ -170,12 +242,13 @@ const isOpen = section => store.sectionState[section.title || ''] !== false;
  */
 const fieldError = field =>
   store.fieldErrors[field.fieldname] ||
-  (store.missingFields.includes(field.label)
+  (!field.disabled && store.missingFields.includes(field.label)
     ? __('{0} is required', [__(field.label)])
     : undefined);
 
 /**
- * Stores a field's new value and drops the error it had, as the user is fixing it.
+ * Stores a field's new value and drops the error it had, as the user is fixing it. The field's
+ * `onChange` can then adjust it or the fields that depend on it.
  * @param {Object} field
  * @param {*} value
  */
@@ -183,6 +256,7 @@ const setValue = (field, value) => {
   store.fieldValues[field.fieldname] = value;
   delete store.fieldErrors[field.fieldname];
   store.missingFields = store.missingFields.filter(label => label !== field.label);
+  field.onChange?.(value, store);
 };
 
 /**
@@ -192,6 +266,14 @@ const setValue = (field, value) => {
 const setFieldError = (field, message) => {
   if (message) store.fieldErrors[field.fieldname] = message;
   else delete store.fieldErrors[field.fieldname];
+};
+
+/**
+ * Lets through only digits, for numbers that are text, such as an affiliate number.
+ * @param {InputEvent} event
+ */
+const onlyDigits = event => {
+  if (/\D/.test(event.data ?? '')) event.preventDefault();
 };
 
 /** @param {boolean} open */

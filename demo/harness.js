@@ -11,9 +11,11 @@ import NvgUI, {
   ListFilters,
   ListPaginator,
   PhoneField,
+  EmailField,
   QuickEntry,
   toast,
   useConfirm,
+  useQuickEntry,
 } from '../src/index.js';
 
 /**
@@ -39,6 +41,7 @@ const COMPONENTS = {
   ListFilters,
   ListPaginator,
   PhoneField,
+  EmailField,
   QuickEntry,
 };
 
@@ -101,8 +104,9 @@ let app = null;
  * logged in `events`; an `update:x` event also updates the `x` prop, as v-model would.
  * @param {string} [name]
  * @param {Object} [props]
+ * @param {Object} [slots]
  */
-const mount = (name, props = {}) => {
+const mount = (name, props = {}, slots = {}) => {
   app?.unmount();
   state.props = { ...props };
   state.events = [];
@@ -118,7 +122,7 @@ const mount = (name, props = {}) => {
       },
     ])
   );
-  app = createApp({ render: () => h(component, { ...state.props, ...listeners }) });
+  app = createApp({ render: () => h(component, { ...state.props, ...listeners }, slots) });
   app.use(NvgUI);
   app.config.globalProperties.__ = window.__;
   app.mount('#app');
@@ -189,12 +193,68 @@ const quickEntryStore = (mode, values = {}) =>
     },
   });
 
+/** The fields `mountPersonEntry` shows: one of each kind QuickEntry adds with `useQuickEntry`. */
+const PERSON_FIELDS = [
+  { fieldtype: 'Section Break', label: 'Person', columns: 3 },
+  {
+    fieldname: 'first_name',
+    label: 'Name',
+    fieldtype: 'Data',
+    reqd: 1,
+    onChange: (value, store) => {
+      store.fieldValues.first_name = value.charAt(0).toUpperCase() + value.slice(1);
+    },
+  },
+  { fieldname: 'dob', label: 'Birth Date', fieldtype: 'Date' },
+  {
+    fieldname: 'affiliate',
+    label: 'Affiliate Number',
+    fieldtype: 'Numeric',
+    validations: [
+      { condition: 'affiliate', rule: doc => doc.affiliate.length > 2, message: 'Too short' },
+    ],
+  },
+  { fieldtype: 'Section Break', label: 'Contact' },
+  {
+    fieldname: 'email',
+    label: 'Email',
+    fieldtype: 'Data',
+    options: 'Email',
+    mandatory_depends_on: 'eval:!doc.no_email',
+    read_only_depends_on: 'eval:doc.no_email',
+  },
+  { fieldname: 'no_email', label: 'No email', fieldtype: 'Check', depends_on: 'eval:!doc.email' },
+  {
+    fieldname: 'customer',
+    label: 'Customer',
+    fieldtype: 'Link',
+    options: 'Customer',
+    filters: doc => ({ owner: doc.first_name }),
+  },
+  { fieldname: 'code', label: 'Code', fieldtype: 'Code Picker' },
+];
+
+/** Mounts QuickEntry over `useQuickEntry`, with a field type of its own in a slot. */
+const mountPersonEntry = () => {
+  const store = useQuickEntry();
+  store.open(PERSON_FIELDS, async ({ data }) => ({ name: 'PER-1', ...data }), 'Person');
+  mount(
+    'QuickEntry',
+    { store },
+    {
+      'field-Code Picker': ({ value, setValue }) =>
+        h('button', { 'data-value': value, onClick: () => setValue('X1') }, 'Set code'),
+    }
+  );
+};
+
 window.harness = {
   mount,
   useNumberFormat,
   useDateFormat,
   /** Mounts QuickEntry over a store built by `quickEntryStore`. */
   mountQuickEntry: (mode, values) => mount('QuickEntry', { store: quickEntryStore(mode, values) }),
+  mountPersonEntry,
   /** Fires the desk's route change. */
   changeRoute: () => routeListeners.splice(0).forEach(handler => handler()),
   /** Desk alerts shown so far. */
