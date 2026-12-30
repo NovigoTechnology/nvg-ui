@@ -16,8 +16,10 @@ import { groupFields } from './functions/groupFields';
 import { call, frappeCall } from './libs/frappe-client';
 import { scopeMountTarget } from './libs/scope';
 import { useFormatting } from './composables/useFormatting';
+import { useQuickEntry } from './composables/useQuickEntry';
 
 import QuickEntry from './components/QuickEntry.vue';
+import EmailField from './components/EmailField.vue';
 import PhoneField from './components/PhoneField.vue';
 
 /**
@@ -41,6 +43,7 @@ const components = {
   frappeCall,
   QuickEntry,
   PhoneField,
+  EmailField,
   NumericField,
   DateField,
 };
@@ -57,6 +60,7 @@ export default {
 
 export {
   useFormatting,
+  useQuickEntry,
   useDialog,
   useConfirm,
   groupFields,
@@ -64,6 +68,7 @@ export {
   frappeCall,
   QuickEntry,
   PhoneField,
+  EmailField,
   NumericField,
   DateField,
   LinkField,

@@ -10,6 +10,7 @@ desk they fall back to plain defaults (see each component).
 - [DateField](#datefield)
 - [LinkField](#linkfield)
 - [PhoneField](#phonefield)
+- [EmailField](#emailfield)
 - [DataGrid](#datagrid)
 - [GenericList](#genericlist)
 - [ListFilters](#listfilters)
@@ -41,7 +42,7 @@ The plugin:
 - points the app's dialogs, popovers and dropdowns to a shared portal in `<body>`, or to one inside
   the desk modal the app mounts in;
 - mounts the toast stack once per page;
-- registers `NumericField`, `DateField`, `PhoneField` and `QuickEntry` globally.
+- registers `NumericField`, `DateField`, `PhoneField`, `EmailField` and `QuickEntry` globally.
 
 The styles ship inside the bundle; no stylesheet has to be imported. frappe-ui's theme tokens are
 defined on the document root with no specificity, so the desk keeps its own and a page without them
@@ -159,6 +160,27 @@ Phone field.
 | `variant`               | `'subtle' \| 'outline' \| 'ghost'`    | `'outline'` |
 
 Emits `update-phone(value, field)` and `invalid-phone(invalid, field)`.
+
+## EmailField
+
+Email input. What the user types is turned into lowercase and checked when leaving the field, with the
+rule Frappe applies when saving.
+
+```vue
+<EmailField v-model="email" label="Email" :error="error" @invalid="message => (error = message)" />
+```
+
+| Prop       | Type                               | Default     |
+| ---------- | ---------------------------------- | ----------- |
+| `v-model`  | `string`                           | `''`        |
+| `id`       | `string`                           | `undefined` |
+| `label`    | `string`                           | `undefined` |
+| `required` | `boolean`                          | `false`     |
+| `disabled` | `boolean`                          | `false`     |
+| `error`    | `string`                           | `undefined` |
+| `variant`  | `'subtle' \| 'outline' \| 'ghost'` | `'outline'` |
+
+Emits `invalid(message)` when leaving the field, with `null` for a valid email or none.
 
 ## DataGrid
 
@@ -347,18 +369,65 @@ of a LinkField usually open.
 <QuickEntry v-if="store.visible" :store="store" @created="doc => (customer = doc.name)" />
 ```
 
+| Prop    | Type     | Default |                          |
+| ------- | -------- | ------- | ------------------------ |
+| `store` | `Object` |         | Required.                |
+| `size`  | `string` | `'3xl'` | A frappe-ui dialog size. |
+
 The store is reactive and provides:
 
-| Member                                                                          |                                                                                                                                                                                         |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `visible`, `mode` (`'create' \| 'edit'`), `label`                               | The title is "Create {label}" or "Edit {label}".                                                                                                                                        |
-| `sections`                                                                      | `[{ title, collapsible, fields: [{ fieldname, label, fieldtype, options, reqd }] }]`. Field types: `Data`, `Select`, `Link`, `Check` (stored as 1/0), `Phone`, `Small Text` and `Text`. |
-| `sectionState`, `fieldValues`, `fieldErrors`, `missingFields`, `disabledButton` |                                                                                                                                                                                         |
-| `toggleSection(section)`, `getSelectOptions(field)`, `close()`                  |                                                                                                                                                                                         |
-| `save()`                                                                        | Resolves to `{ success, doc, missingFields, fieldErrors, noChanges }`.                                                                                                                  |
+| Member                                                                          |                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `visible`, `mode` (`'create' \| 'edit'`), `label`                               | The title is "Create {label}" or "Edit {label}".                                                                                                                                                                                               |
+| `sections`                                                                      | `[{ title, collapsible, fields: [{ fieldname, label, fieldtype, options, reqd }] }]`. Field types: `Data` (an [EmailField](#emailfield) with `options: 'Email'`), `Select`, `Link`, `Check` (stored as 1/0), `Phone`, `Small Text` and `Text`. |
+| `sectionState`, `fieldValues`, `fieldErrors`, `missingFields`, `disabledButton` |                                                                                                                                                                                                                                                |
+| `toggleSection(section)`, `getSelectOptions(field)`, `close()`                  |                                                                                                                                                                                                                                                |
+| `save()`                                                                        | Resolves to `{ success, doc, missingFields, fieldErrors, noChanges }`.                                                                                                                                                                         |
 
 Emits `created(doc)`, `edited(doc)` and `close`. Results are reported with the desk's
 `frappe.show_alert`.
+
+Also optional, and ignored when the store does not set them:
+
+- `disabled`, `filters` (of a Link) and `onChange(value, store)` in a field, and `columns` in a
+  section, which lays its fields out in that many columns instead of 2;
+- the field types `Date` (`allow_future_dates` to take dates after today) and `Numeric`, digits kept
+  as text;
+- `validateField(field)` in the store, called when a text field loses the focus.
+
+Any other field type is rendered through the slot `field-<fieldtype>`, which receives `field`,
+`value`, `error`, `mode`, `setValue(value)` and `setError(message | null)`:
+
+```vue
+<QuickEntry :store="store">
+  <template #field-Identification="{ value, setValue, setError }">
+    <Identification :value="value" @change="setValue" @invalid="setError" />
+  </template>
+</QuickEntry>
+```
+
+### useQuickEntry
+
+Builds that store, without Pinia. Each call returns an independent one.
+
+```javascript
+import { useQuickEntry } from 'nvg-ui';
+
+const store = useQuickEntry();
+
+store.open(fields, 'myapp.api.new_customer', __('Customer'));
+store.edit(fields, 'myapp.api.edit_customer', customer.name, __('Customer'), customer);
+```
+
+- `fields` is a flat list in Frappe's format, with `Section Break` (`label`, `collapsible`,
+  `columns`) between sections. It understands `reqd`, `hidden`, `default`, `depends_on`,
+  `mandatory_depends_on` and `read_only_depends_on`. A condition is a function of the document, a
+  fieldname or an `eval:` expression. `filters` can be a function of the document too.
+- `validations: [{ condition, rule, message }]` shows the message of the first rule that fails. It
+  runs when the field loses the focus and before saving.
+- The second argument is a whitelisted method or a function. It receives `{ data }` to create, with
+  the filled values, or `{ doc_name, data }` to edit, with only the changed ones, and answers the
+  document or its name.
 
 ## useDialog
 
