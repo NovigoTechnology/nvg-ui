@@ -11,6 +11,10 @@ desk they fall back to plain defaults (see each component).
 - [LinkField](#linkfield)
 - [PhoneField](#phonefield)
 - [DataGrid](#datagrid)
+- [GenericList](#genericlist)
+- [ListFilters](#listfilters)
+- [ListPaginator](#listpaginator)
+- [FlowRowActions](#flowrowactions)
 - [QuickEntry](#quickentry)
 - [useDialog](#usedialog)
 - [useConfirm](#useconfirm)
@@ -239,6 +243,100 @@ const columns = [
 
 Each row keeps its own component while others are added or removed. Tab on the last row's delete
 button adds a row, as in the desk's child tables. Exposes `addRow()` and `removeRow(index)`.
+
+## GenericList
+
+List of the documents of a doctype. It fetches and filters them, sorts when a header is clicked
+(ascending, descending, default) or from the sort menu, paginates and reloads when the desk reports a change on the doctype.
+
+```vue
+<GenericList
+  ref="list"
+  doctype="Patient"
+  :fields="fields"
+  :filter-sections="filterSections"
+  :active-sort="{ fieldname: 'patient_name', order: 'asc' }"
+  :status-colors="value => (value === 'Active' ? { backgroundColor: '#bbf7d0' } : undefined)"
+>
+  <template #actions="{ row }">
+    <Button :label="__('View')" @click="open(row.name)" />
+  </template>
+</GenericList>
+```
+
+| Prop             | Type              | Default                    |                                                                                           |
+| ---------------- | ----------------- | -------------------------- | ----------------------------------------------------------------------------------------- |
+| `doctype`        | `string`          | required                   |                                                                                           |
+| `endpoint`       | `string`          | `'frappe.client.get_list'` | Method that returns the rows, with the arguments of `get_list`.                           |
+| `fields`         | `object[]`        | required                   | Fields to fetch, see below.                                                               |
+| `filters`        | `array`           | `[]`                       | Frappe filters always applied.                                                            |
+| `filterSections` | `object[]`        | `[]`                       | [Filters](#listfilters) offered to the user; a field's `value` is its initial filter.     |
+| `activeSort`     | `object`          |                            | Default sort, `{ fieldname, order }`.                                                     |
+| `emptyMessage`   | `string`          | "No data."                 |                                                                                           |
+| `statusColors`   | `value => object` |                            | Style of the `badge` values.                                                              |
+| `flow`           | `boolean`         | `false`                    | Shows the [Status Flow actions](#flowrowactions) of each row. Needs nvg_base on the site. |
+
+Fields with `in_list_view` are the columns. They take `label`, `fieldtype` (`Check` shows a checkbox;
+`Date` and `Datetime` use the user's format), `is_sortable`, `badge` and
+`customFormatter(row, field)`, which returns HTML and **has to escape the values it includes**.
+
+Slots: `actions` (`{ row }`), at the end of each row, and `cell-<fieldname>` (`{ row, field }`), which
+replaces a cell. Emits `flow-action({ action, row })`. Exposes `refresh_list()`.
+
+## ListFilters
+
+Filters and sort menu of a list. [GenericList](#genericlist) includes it; the parent holds the state.
+
+```vue
+<ListFilters
+  v-model="values"
+  v-model:sort="sort"
+  :sections="[
+    {
+      title: 'Patient',
+      fields: [
+        { fieldname: 'patient_name', label: 'Full Name', fieldtype: 'Data' },
+        { fieldname: 'status', label: 'Status', fieldtype: 'Select', options: 'Active\nDisabled' },
+      ],
+    },
+  ]"
+  :sort-fields="[{ fieldname: 'patient_name', label: 'Patient' }]"
+/>
+```
+
+`v-model` holds the values by fieldname. Fields are `Data` (matches the text anywhere), `Date`,
+`Select` (`options` as text or array; "All" is added) and `Link` (`options` is the doctype), which
+match the exact value.
+
+## ListPaginator
+
+Pagination bar with the rows per page. The parent holds the state.
+
+```vue
+<ListPaginator
+  :page="page"
+  :rows="20"
+  :total-records="total"
+  @page="({ page, rows }) => load(page, rows)"
+/>
+```
+
+`page` is zero-based. When the records shrink and the current page no longer exists, it emits the last
+one left.
+
+## FlowRowActions
+
+Status Flow actions of a document: the primary ones as icon buttons, the rest in a menu.
+[GenericList](#genericlist) uses it with `flow`.
+
+```vue
+<FlowRowActions doctype="ToDo" :row="row" :actions="actions" @executed="refresh" />
+```
+
+`actions` are the ones nvg_base's `get_list_flow_actions` returns. Actions of type Both run on the
+server, asking for a comment first when they allow it, and then emit `executed({ action, row })`.
+Web actions are hidden unless `showWebActions` is set; they only emit `flow-action({ action, row })`,
+since the parent knows what their `web_method` does.
 
 ## QuickEntry
 

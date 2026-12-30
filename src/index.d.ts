@@ -121,6 +121,77 @@ export interface DataGridProps {
 
 export const DataGrid: DefineComponent<DataGridProps>;
 
+export interface GenericListField {
+  fieldname: string;
+  label?: string;
+  fieldtype?: string;
+  in_list_view?: boolean;
+  is_sortable?: boolean;
+  badge?: boolean;
+  /** Returns the HTML of the cell; it has to escape the values it includes. */
+  customFormatter?: (row: Record<string, any>, field: GenericListField) => string;
+  [key: string]: any;
+}
+
+export interface ListFilterSection {
+  id?: string;
+  title: string;
+  fields: {
+    fieldname: string;
+    label: string;
+    fieldtype: 'Data' | 'Date' | 'Select' | 'Link';
+    /** Doctype of a Link, or the options of a Select. */
+    options?: string | (string | { label: string; value: string })[];
+    /** Initial value in GenericList. */
+    value?: any;
+    [key: string]: any;
+  }[];
+}
+
+export interface ListFiltersProps {
+  sections?: ListFilterSection[];
+  /** Values picked, by fieldname. */
+  modelValue?: Record<string, any>;
+  sortFields?: { fieldname: string; label?: string; [key: string]: any }[];
+  sort?: { fieldname: string; order: 'asc' | 'desc'; label?: string } | null;
+}
+
+export const ListFilters: DefineComponent<ListFiltersProps>;
+
+export interface GenericListProps {
+  doctype: string;
+  endpoint?: string;
+  fields: GenericListField[];
+  filters?: any[];
+  filterSections?: ListFilterSection[];
+  activeSort?: { fieldname: string; order: 'asc' | 'desc' } | null;
+  emptyMessage?: string;
+  statusColors?: ((value: string) => Record<string, string> | undefined) | null;
+  flow?: boolean;
+}
+
+export const GenericList: DefineComponent<GenericListProps>;
+
+export interface ListPaginatorProps {
+  /** Zero-based current page. */
+  page?: number;
+  rows?: number;
+  totalRecords?: number;
+  rowsPerPageOptions?: number[];
+}
+
+export const ListPaginator: DefineComponent<ListPaginatorProps>;
+
+export interface FlowRowActionsProps {
+  doctype: string;
+  row: Record<string, any>;
+  actions?: Record<string, any>[];
+  showWebActions?: boolean;
+  disabled?: boolean;
+}
+
+export const FlowRowActions: DefineComponent<FlowRowActionsProps>;
+
 export interface DialogOpenOptions {
   /** header, description, showHeader (false hides the header), dismissableMask, closeOnEscape, position ('top' by default | 'center'), size, class (nagus-dialog--sm|md|lg) */
   props?: Record<string, any>;
