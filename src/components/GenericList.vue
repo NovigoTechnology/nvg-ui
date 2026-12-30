@@ -7,7 +7,7 @@
       :sort="sort"
       @update:sort="setSort"
     />
-    <div class="overflow-x-auto" :aria-busy="loading">
+    <div ref="table" class="overflow-x-auto" :aria-busy="loading">
       <List :columns="columns" :style="{ minWidth }" class="text-base text-ink-gray-8">
         <ListHeader>
           <ListHeaderCell
@@ -52,18 +52,20 @@
                 </span>
               </slot>
             </ListCell>
-            <ListCell v-if="hasActions" class="justify-end gap-1">
-              <slot name="actions" :row="item" />
-              <FlowRowActions
-                v-if="flow"
-                :doctype="doctype"
-                :row="item"
-                :actions="flowActions[item.name]"
-                :show-web-actions="handlesFlowAction"
-                :disabled="loading"
-                @flow-action="payload => emit('flow-action', payload)"
-                @executed="refresh_list"
-              />
+            <ListCell v-if="hasActions" class="justify-end">
+              <div data-row-actions class="flex w-max shrink-0 items-center gap-1">
+                <slot name="actions" :row="item" />
+                <FlowRowActions
+                  v-if="flow"
+                  :doctype="doctype"
+                  :row="item"
+                  :actions="flowActions[item.name]"
+                  :show-web-actions="handlesFlowAction"
+                  :disabled="loading"
+                  @flow-action="payload => emit('flow-action', payload)"
+                  @executed="refresh_list"
+                />
+              </div>
             </ListCell>
           </ListRow>
         </ListRows>
@@ -96,7 +98,7 @@
 </template>
 
 <script setup>
-import { computed, getCurrentInstance, onMounted, onUnmounted, ref, useSlots, watch } from 'vue';
+import { computed, getCurrentInstance, onMounted, onUnmounted, onUpdated, ref, watch } from 'vue';
 import { debounce } from 'lodash-es';
 import Badge from 'frappe-ui/src/components/Badge/Badge.vue';
 import Checkbox from 'frappe-ui/src/components/Checkbox/Checkbox.vue';
@@ -109,6 +111,7 @@ import {
   ListRow,
   ListRows,
 } from 'frappe-ui/src/molecules/list/index.ts';
+import { useReactiveSlots } from 'frappe-ui/src/composables/useReactiveSlots.ts';
 import FlowRowActions from './FlowRowActions.vue';
 import ListFilters from './ListFilters.vue';
 import ListPaginator from './ListPaginator.vue';
@@ -147,7 +150,7 @@ const props = defineProps({
 /** `flow-action({ action, row })`, see FlowRowActions. */
 const emit = defineEmits(['flow-action']);
 
-const slots = useSlots();
+const slots = useReactiveSlots();
 const { vnode } = getCurrentInstance();
 
 const rows = ref([]);
@@ -174,10 +177,23 @@ const hasActions = computed(() => Boolean(slots.actions) || props.flow);
 /** Web actions are shown only when the parent listens to `flow-action`. */
 const handlesFlowAction = computed(() => Boolean(vnode.props?.onFlowAction));
 
+const table = ref(null);
+/** Width in pixels of the actions column: the one of the row with the widest actions. */
+const actionsWidth = ref(88);
+
+/** Each row is a grid of its own, so the column cannot adapt to its content without measuring it. */
+const measureActions = () => {
+  if (!table.value?.offsetWidth) return;
+  const cells = [...table.value.querySelectorAll('[data-row-actions]')];
+  if (cells.length) actionsWidth.value = Math.max(88, ...cells.map(cell => cell.offsetWidth));
+};
+/** Measures again when the list is shown, as nothing has a width while it is hidden. */
+const resizeObserver = new ResizeObserver(measureActions);
+
 /** Minimum width in pixels and share of the free space of each column. */
 const tracks = computed(() => [
   ...visibleFields.value.map((field, index) => (index ? [120, 1] : [200, 1.5])),
-  ...(hasActions.value ? [[88, 0]] : []),
+  ...(hasActions.value ? [[actionsWidth.value, 0]] : []),
 ]);
 const columns = computed(() =>
   tracks.value.map(([min, share]) => (share ? `minmax(${min}px, ${share}fr)` : `${min}px`))
@@ -293,7 +309,28 @@ const applyFilters = debounce(() => {
 
 watch(() => JSON.stringify(allFilters.value), applyFilters);
 
+/** Starts over with another doctype: nothing of the previous one is left on screen. */
+watch(
+  () => props.doctype,
+  (doctype, previous) => {
+    const realtime = window.frappe?.realtime;
+    realtime?.doctype_unsubscribe(previous);
+    realtime?.doctype_subscribe(doctype);
+    rows.value = [];
+    flowActions.value = {};
+    totalRecords.value = 0;
+    failed.value = false;
+    page.value = 0;
+    sort.value = props.activeSort;
+    filterValues.value = defaultFilterValues(props.filterSections);
+    refresh_list();
+  }
+);
+
+onUpdated(measureActions);
+
 onMounted(() => {
+  resizeObserver.observe(table.value);
   refresh_list();
   const realtime = window.frappe?.realtime;
   realtime?.doctype_subscribe(props.doctype);
@@ -302,6 +339,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   applyFilters.cancel();
+  resizeObserver.disconnect();
   const realtime = window.frappe?.realtime;
   realtime?.off('list_update', onRealtime);
   realtime?.doctype_unsubscribe(props.doctype);
