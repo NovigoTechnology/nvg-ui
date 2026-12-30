@@ -90,6 +90,46 @@ function customSearch({ doctype = 'Customer', txt = '' } = {}) {
   return searchLink({ doctype, txt }).map(row => ({ name: row.value, title: row.label }));
 }
 
+/** Documents GenericList lists: 45 tasks, one of every three closed. */
+const TASKS = Array.from({ length: 45 }, (_, index) => ({
+  name: `TASK-${String(index + 1).padStart(3, '0')}`,
+  subject: `Task ${String(index + 1).padStart(3, '0')}`,
+  due_date: `2026-01-${String((index % 28) + 1).padStart(2, '0')}`,
+  status: index % 3 ? 'Open' : 'Closed',
+  is_urgent: index % 2,
+}));
+
+const filterTasks = (filters = []) =>
+  TASKS.filter(task =>
+    filters.every(([fieldname, operator, value]) =>
+      operator === 'like'
+        ? task[fieldname].includes(value.replaceAll('%', ''))
+        : task[fieldname] === value
+    )
+  );
+
+function getList({ filters, order_by = 'name asc', limit_start, limit_page_length }) {
+  const [fieldname, order] = order_by.split(' ');
+  const direction = order === 'desc' ? -1 : 1;
+  return filterTasks(filters)
+    .sort((a, b) => direction * String(a[fieldname]).localeCompare(String(b[fieldname])))
+    .slice(limit_start, limit_start + limit_page_length)
+    .map(task => ({ ...task }));
+}
+
+/** Status Flow Actions of every task: a primary one, one with a comment and a Web one. */
+const FLOW_ACTIONS = [
+  { name: 'FA-1', title: 'Close Task', action_type: 'Both', is_primary_web_action: 1 },
+  {
+    name: 'FA-2',
+    title: 'Reject',
+    action_type: 'Both',
+    allow_comment: 1,
+    required_comment: 1,
+  },
+  { name: 'FA-3', title: 'Print', action_type: 'Web', web_method: 'print_task' },
+];
+
 async function handleMethod(method, args) {
   window.mockServer.calls.push({ method, args });
   const delay = window.mockServer.delay?.(method, args);
@@ -99,6 +139,15 @@ async function handleMethod(method, args) {
   if (method === 'frappe.geo.country_info.get_country_timezone_info') {
     return { country_info: COUNTRY_INFO };
   }
+  if (method === 'frappe.client.get_list') return getList(args);
+  if (method === 'frappe.client.get_count') return filterTasks(args.filters).length;
+  if (method === 'nvg_base.api.flow_control.get_list_flow_actions') {
+    return {
+      has_flow: true,
+      actions: Object.fromEntries(args.names.map(name => [name, FLOW_ACTIONS])),
+    };
+  }
+  if (method === 'nvg_base.api.flow_control.run_flow_action') return null;
   console.warn('[demo mock] unhandled frappe method:', method, args);
   return null;
 }

@@ -1,11 +1,15 @@
 import './mocks/frappe.js';
 
-import { createApp, h, reactive } from 'vue';
+import { camelize, createApp, h, reactive, toHandlerKey } from 'vue';
 import NvgUI, {
   DataGrid,
   DateField,
+  FlowRowActions,
+  GenericList,
   LinkField,
   NumericField,
+  ListFilters,
+  ListPaginator,
   PhoneField,
   QuickEntry,
   toast,
@@ -18,7 +22,18 @@ import NvgUI, {
  * reads back what the component emitted.
  */
 
-const COMPONENTS = { DataGrid, DateField, LinkField, NumericField, PhoneField, QuickEntry };
+const COMPONENTS = {
+  DataGrid,
+  DateField,
+  FlowRowActions,
+  GenericList,
+  LinkField,
+  NumericField,
+  ListFilters,
+  ListPaginator,
+  PhoneField,
+  QuickEntry,
+};
 
 /**
  * Number helpers with the desk's signatures for a number format such as `#.###,##`: what
@@ -89,7 +104,7 @@ const mount = (name, props = {}) => {
   const emits = [...new Set([...declared, 'update:modelValue'])];
   const listeners = Object.fromEntries(
     emits.map(event => [
-      `on${event[0].toUpperCase()}${event.slice(1)}`,
+      toHandlerKey(camelize(event)),
       (...args) => {
         state.events.push({ event, args: JSON.parse(JSON.stringify(args)) });
         if (event.startsWith('update:')) state.props[event.slice(7)] = args[0];

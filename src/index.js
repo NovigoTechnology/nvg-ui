@@ -7,6 +7,10 @@ import NumericField from './components/NumericField.vue';
 import DateField from './components/DateField.vue';
 import LinkField from './components/LinkField.vue';
 import DataGrid from './components/DataGrid.vue';
+import FlowRowActions from './components/FlowRowActions.vue';
+import GenericList from './components/GenericList.vue';
+import ListFilters from './components/ListFilters.vue';
+import ListPaginator from './components/ListPaginator.vue';
 
 import { groupFields } from './functions/groupFields';
 import { call, frappeCall } from './libs/frappe-client';
@@ -64,6 +68,10 @@ export {
   DateField,
   LinkField,
   DataGrid,
+  GenericList,
+  ListFilters,
+  ListPaginator,
+  FlowRowActions,
 };
 
 export * from './frappe-ui.js';
